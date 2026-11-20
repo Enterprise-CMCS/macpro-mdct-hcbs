@@ -14,7 +14,7 @@ const mockUser = {
   role: UserRoles.ADMIN,
   fullName: "mock username",
 } as User;
-vi.mocked(authenticatedUser).mockReturnValue(mockUser);
+vi.mocked(authenticatedUser).mockResolvedValue(mockUser);
 
 vi.mock("../../storage/banners", () => ({
   getBanner: vi.fn(),
@@ -70,7 +70,7 @@ describe("createBanner", () => {
   });
 
   it("should return an error if the user is not authorized", async () => {
-    vi.mocked(authenticatedUser).mockReturnValueOnce({
+    vi.mocked(authenticatedUser).mockResolvedValueOnce({
       ...mockUser,
       role: UserRoles.STATE_USER,
     });

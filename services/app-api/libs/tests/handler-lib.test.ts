@@ -28,7 +28,7 @@ describe("Lambda Handler Lib", () => {
     const testFunc = vi.fn().mockReturnValue(ok("test"));
     const handler = handlerLib(parser, testFunc);
 
-    vi.mocked(authenticatedUser).mockReturnValue({} as User);
+    vi.mocked(authenticatedUser).mockResolvedValue({} as User);
     const res = await handler(proxyEvent);
 
     expect(res.statusCode).toBe(StatusCodes.Ok);
@@ -56,7 +56,7 @@ describe("Lambda Handler Lib", () => {
     const testFunc = vi.fn();
     const handler = handlerLib(parser, testFunc);
 
-    vi.mocked(authenticatedUser).mockReturnValue(undefined);
+    vi.mocked(authenticatedUser).mockResolvedValue(undefined);
     const res = await handler(proxyEvent);
 
     expect(testFunc).not.toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe("Lambda Handler Lib", () => {
     });
     const handler = handlerLib(parser, testFunc);
 
-    vi.mocked(authenticatedUser).mockReturnValue({} as User);
+    vi.mocked(authenticatedUser).mockResolvedValue({} as User);
     const res = await handler(proxyEvent);
 
     expect(testFunc).toHaveBeenCalled();
