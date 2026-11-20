@@ -28,12 +28,25 @@ const mockToken = {
   given_name: "Helen Hunt",
   family_name: "Jackson",
   iss: "https://cognito-idp.us-east-1.amazonaws.com/mock-user-pool-id",
+  sub: "mock-cognito-sub",
 } as any;
 const apiKeyEvent = {
-  headers: { "x-api-key": encodeJwt(mockToken) } as Record<string, string>,
+  headers: {
+    "x-api-key": encodeJwt(mockToken),
+  } as Record<string, string>,
+  requestContext: {
+    identity: {
+      cognitoAuthenticationProvider: "foo:CognitoSignIn:mock-cognito-sub",
+    },
+  },
 } as APIGatewayProxyEvent;
 const noKeyEvent = {
   headers: { "x-api-key": "" } as Record<string, string>,
+  requestContext: {
+    identity: {
+      cognitoAuthenticationProvider: "foo:CognitoSignIn:mock-cognito-sub",
+    },
+  },
 } as APIGatewayProxyEvent;
 
 describe("Authentication methods", () => {
@@ -81,6 +94,21 @@ describe("Authentication methods", () => {
         throw new Error("no");
       });
       const authStatus = await authenticatedUser(apiKeyEvent);
+      expect(authStatus).toBeFalsy();
+    });
+
+    it("should not authorize when sub does not match request context", async () => {
+      const badSubEvent = {
+        headers: {
+          "x-api-key": encodeJwt(mockToken),
+        } as Record<string, string>,
+        requestContext: {
+          identity: {
+            cognitoAuthenticationProvider: "foo:CognitoSignIn:the-wrong-sub",
+          },
+        },
+      } as APIGatewayProxyEvent;
+      const authStatus = await authenticatedUser(badSubEvent);
       expect(authStatus).toBeFalsy();
     });
   });

@@ -15,7 +15,12 @@ export const authenticatedUser = async (
   event: APIGatewayProxyEvent
 ): Promise<User | undefined> => {
   const apiKey = event.headers?.["x-api-key"];
-  const token = await verifyAndParseToken(apiKey);
+  const callerSub =
+    event.requestContext?.identity?.cognitoAuthenticationProvider?.split(
+      ":CognitoSignIn:"
+    )[1];
+
+  const token = await verifyAndParseToken(apiKey, callerSub);
   if (!token) {
     return undefined;
   }
@@ -24,7 +29,10 @@ export const authenticatedUser = async (
 };
 
 /** Verify the signature on the JWT */
-const verifyAndParseToken = async (apiKey: string | undefined) => {
+const verifyAndParseToken = async (
+  apiKey: string | undefined,
+  callerSub: string | undefined
+) => {
   const userPoolId = process.env.COGNITO_USER_POOL_ID!;
   const clientId = process.env.COGNITO_USER_POOL_CLIENT_ID!;
   if (!userPoolId || !clientId) {
@@ -50,6 +58,12 @@ const verifyAndParseToken = async (apiKey: string | undefined) => {
     if (payload.iss !== expectedIssuer) {
       throw new Error("Unexpected issuer in auth token!");
     }
+
+    // TODO, is this check necessary? What kind of attack does it mitigate?
+    if (!callerSub || payload.sub !== callerSub) {
+      throw new Error("Unexpected sub in auth token!");
+    }
+
     return payload;
   } catch (error: any) {
     logger.error(error.message);
