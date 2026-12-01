@@ -3,7 +3,7 @@ import { vi } from "vitest";
 process.env.ReportsTable = "local-reports";
 process.env.BannersTable = "local-banners";
 process.env.NotificationAssignmentsTable = "local-notification-assignments";
-process.env.COGNITO_USER_POOL_ID = "mock-user-pool-id";
+process.env.COGNITO_USER_POOL_ID = "us-east-1_MockPoolId";
 process.env.COGNITO_USER_POOL_CLIENT_ID = "mock-user-pool-client-id";
 
 /*

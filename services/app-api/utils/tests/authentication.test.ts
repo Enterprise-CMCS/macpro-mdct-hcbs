@@ -27,7 +27,7 @@ const mockToken = {
   email: "stateuser@test.com",
   given_name: "Helen Hunt",
   family_name: "Jackson",
-  iss: "https://cognito-idp.us-east-1.amazonaws.com/mock-user-pool-id",
+  iss: "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_MockPoolId",
   sub: "mock-cognito-sub",
 } as any;
 const apiKeyEvent = {

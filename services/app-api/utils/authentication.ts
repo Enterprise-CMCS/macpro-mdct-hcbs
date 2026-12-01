@@ -14,13 +14,7 @@ import { SimpleFetcher } from "aws-jwt-verify/https";
 export const authenticatedUser = async (
   event: APIGatewayProxyEvent
 ): Promise<User | undefined> => {
-  const apiKey = event.headers?.["x-api-key"];
-  const callerSub =
-    event.requestContext?.identity?.cognitoAuthenticationProvider?.split(
-      ":CognitoSignIn:"
-    )[1];
-
-  const token = await verifyAndParseToken(apiKey, callerSub);
+  const token = await verifyAndParseToken(event);
   if (!token) {
     return undefined;
   }
@@ -29,10 +23,18 @@ export const authenticatedUser = async (
 };
 
 /** Verify the signature on the JWT */
-const verifyAndParseToken = async (
-  apiKey: string | undefined,
-  callerSub: string | undefined
-) => {
+const verifyAndParseToken = async (event: APIGatewayProxyEvent) => {
+  const isLocalStack = event.requestContext?.accountId === "000000000000";
+  const callerSub =
+    event.requestContext?.identity?.cognitoAuthenticationProvider?.split(
+      ":CognitoSignIn:"
+    )[1] as string | undefined;
+  if (!isLocalStack && !callerSub) {
+    // We skip the sub check in localstack mode, but must run it in production.
+    logger.error("Missing required request context!");
+    return undefined;
+  }
+
   const userPoolId = process.env.COGNITO_USER_POOL_ID!;
   const clientId = process.env.COGNITO_USER_POOL_CLIENT_ID!;
   if (!userPoolId || !clientId) {
@@ -51,7 +53,7 @@ const verifyAndParseToken = async (
   );
 
   try {
-    const payload = await verifier.verify(apiKey!);
+    const payload = await verifier.verify(event.headers?.["x-api-key"]!);
 
     // TODO, is this check necessary? What kind of attack does it mitigate?
     const expectedIssuer = `https://cognito-idp.us-east-1.amazonaws.com/${userPoolId}`;
@@ -60,7 +62,7 @@ const verifyAndParseToken = async (
     }
 
     // TODO, is this check necessary? What kind of attack does it mitigate?
-    if (!callerSub || payload.sub !== callerSub) {
+    if (callerSub && payload.sub !== callerSub) {
       throw new Error("Unexpected sub in auth token!");
     }
 
