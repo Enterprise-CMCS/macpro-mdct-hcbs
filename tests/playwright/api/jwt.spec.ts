@@ -62,7 +62,7 @@ test("should reject a request for the wrong state", async ({ baseURL }) => {
 
 test("should reject a request with an unsigned JWT", async ({ baseURL }) => {
   // This tests the behavior of our JWT verifier in api/utils/authentication.ts
-  const baseRequest = await buildRequest(baseURL, otherState);
+  const baseRequest = await buildRequest(baseURL, userState);
 
   const signedJwt = baseRequest.headers.get("x-api-key")!;
   const unsignedJwt = `eyJhbGciOiJub25lIn0.${signedJwt.split(".")[1]}.`;
@@ -70,7 +70,7 @@ test("should reject a request with an unsigned JWT", async ({ baseURL }) => {
 
   const signedRequest = await createSignedRequest(baseRequest);
   const response = await fetch(signedRequest);
-  expect(response.status).toBe(Status.Forbidden);
+  expect(response.status).toBe(Status.Unauthenticated);
 });
 
 test("should be able to rebuild a valid JWT", async ({ baseURL }) => {
