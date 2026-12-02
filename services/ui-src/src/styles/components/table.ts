@@ -175,6 +175,9 @@ const imaVariant = {
     maxWidth: "685px",
     marginTop: "1rem",
     boxShadow: "0 4px 4px -1px rgba(0, 0, 0, 0.25)",
+    "thead th, tfoot th": {
+      color: "palette.white",
+    },
     th: {
       padding: "0.45rem 0.5rem",
       backgroundColor: "palette.primary_darkest",
@@ -186,6 +189,7 @@ const imaVariant = {
       border: "none",
       "&:first-of-type": {
         width: "58%",
+        paddingLeft: "16px",
       },
       "&:nth-of-type(2)": {
         width: "13%",
