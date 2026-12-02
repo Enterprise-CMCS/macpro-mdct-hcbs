@@ -48,6 +48,10 @@ test("should reject an unsigned request with valid JWT", async ({
 }) => {
   // This tests the behavior of the API Gateway
   const baseRequest = await buildRequest(baseURL, userState);
+  test.skip(
+    baseRequest.url.includes("localstack"),
+    "Localstack does not verify request signatures"
+  );
   const response = await fetch(baseRequest);
   expect(response.status).toBe(Status.Unauthenticated);
 });
