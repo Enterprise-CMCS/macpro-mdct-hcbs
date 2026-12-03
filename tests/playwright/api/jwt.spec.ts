@@ -161,7 +161,9 @@ async function fetchEnvConfig(baseUrl: string) {
   // so now we fetch it and parse it from there.
   // Can we feed this data to playwright from the deployment code, somehow?
   // See also deployment/stacks/deployFrontend.ts@deployTimeConfig
-  const response = await fetch(`${baseUrl}/env-config.js`);
+
+  const url = `${baseUrl}/env-config.js`.replace("//", "/");
+  const response = await fetch(url);
   const body = await response.text();
   const keyValuePairs = body
     .split("\n")
