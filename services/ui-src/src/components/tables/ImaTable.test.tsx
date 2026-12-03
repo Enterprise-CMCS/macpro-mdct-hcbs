@@ -50,14 +50,30 @@ describe("<ImaTable />", () => {
   });
 
   it("should render a header cell for each column", () => {
-    render(imaTableComponent);
+    render(
+      <ImaTable
+        {...defaultProps}
+        rows={[
+          ...rows,
+          { id: "other", description: "Other type", isUserCreated: true },
+        ]}
+      />
+    );
 
     expect(screen.getByRole("table")).toBeVisible();
+    expect(screen.getAllByRole("columnheader")).toHaveLength(columns.length);
     for (const column of columns) {
       expect(
         screen.getByRole("columnheader", { name: column.label })
       ).toBeVisible();
     }
+  });
+
+  it("should hide the delete column when no user-created rows exist", () => {
+    render(imaTableComponent);
+
+    expect(screen.queryByRole("columnheader", { name: "Delete" })).toBeNull();
+    expect(document.querySelector(".ima-delete-cell")).toBeNull();
   });
 
   it("should render the table ID used for page-specific styling", () => {

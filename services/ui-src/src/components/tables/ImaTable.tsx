@@ -59,10 +59,15 @@ export const ImaTable = ({
   onDeleteRow,
 }: ImaTableProps) => {
   const answerColumns = columns.filter((column) => column.type === "answer");
-  const visibleColumns = allowUserCreatedRows
+  const showDeleteColumn =
+    allowUserCreatedRows &&
+    rows.some((row) => row.isUserCreated) &&
+    columns.some((column) => column.type === "delete");
+  const visibleColumns = showDeleteColumn
     ? columns
     : columns.filter((column) => column.type !== "delete");
-  const isExtraWideTable = visibleColumns.length >= 5;
+  const isExtraWideTable =
+    (allowUserCreatedRows ? columns : visibleColumns).length >= 5;
   const tableClassName = isExtraWideTable ? "ima-table--extra-wide" : undefined;
   // Only show the required-response error after a user has blurred the field.
   const [touchedRowIds, setTouchedRowIds] = useState(new Set<string>());
@@ -157,7 +162,7 @@ export const ImaTable = ({
                     />
                   </Td>
                 ))}
-                {allowUserCreatedRows && (
+                {showDeleteColumn && (
                   <Td className="ima-delete-cell">
                     {row.isUserCreated && (
                       <Button
