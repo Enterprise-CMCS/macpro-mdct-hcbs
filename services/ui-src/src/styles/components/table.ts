@@ -304,7 +304,7 @@ const imaVariant = {
         "&:nth-of-type(4)": {
           width: "19%",
         },
-        "&.ima-delete-cell": {
+        "&.ima-delete-heading": {
           width: "4.5rem",
           minWidth: "4.5rem",
           textAlign: "center",

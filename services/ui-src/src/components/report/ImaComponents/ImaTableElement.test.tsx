@@ -157,7 +157,7 @@ describe("<ImaTableElement />", () => {
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: "Delete" })).toBeNull();
-    expect(document.querySelector(".ima-delete-cell")).toBeNull();
+    expect(document.querySelector(".ima-delete-heading")).toBeNull();
     expect(updateSpy).toHaveBeenLastCalledWith({
       answer: [
         {

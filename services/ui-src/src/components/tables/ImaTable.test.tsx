@@ -68,7 +68,7 @@ describe("<ImaTable />", () => {
       ).toBeVisible();
     }
     expect(screen.getByRole("columnheader", { name: "Delete" })).toHaveClass(
-      "ima-delete-cell"
+      "ima-delete-heading"
     );
     for (const row of screen.getAllByRole("row").slice(1)) {
       expect(within(row).getAllByRole("cell").at(-1)).toHaveClass(
@@ -81,7 +81,7 @@ describe("<ImaTable />", () => {
     render(imaTableComponent);
 
     expect(screen.queryByRole("columnheader", { name: "Delete" })).toBeNull();
-    expect(document.querySelector(".ima-delete-cell")).toBeNull();
+    expect(document.querySelector(".ima-delete-heading")).toBeNull();
   });
 
   it("should not mark the last column as a delete column in a wide table without one", () => {
@@ -103,7 +103,7 @@ describe("<ImaTable />", () => {
 
     expect(screen.getByRole("table")).toHaveClass("ima-table--extra-wide");
     expect(screen.getAllByRole("columnheader")).toHaveLength(6);
-    expect(document.querySelector(".ima-delete-cell")).toBeNull();
+    expect(document.querySelector(".ima-delete-heading")).toBeNull();
   });
 
   it("should render the table ID used for page-specific styling", () => {

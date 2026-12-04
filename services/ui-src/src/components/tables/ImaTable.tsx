@@ -87,7 +87,7 @@ export const ImaTable = ({
                 key={column.id}
                 scope="col"
                 className={
-                  column.type === "delete" ? "ima-delete-cell" : undefined
+                  column.type === "delete" ? "ima-delete-heading" : undefined
                 }
               >
                 {column.label}
