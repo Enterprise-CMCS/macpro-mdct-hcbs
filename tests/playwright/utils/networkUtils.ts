@@ -1,8 +1,10 @@
+import { request } from "@playwright/test";
 import { SignatureV4 } from "@smithy/signature-v4";
 import { HttpRequest } from "@smithy/protocol-http";
 import { Sha256 } from "@aws-crypto/sha256-js";
 import { URL } from "node:url";
 import { readFileSync } from "node:fs";
+import { text } from "node:stream/consumers";
 
 export type Context = {
   baseUrl: string;
@@ -114,13 +116,12 @@ async function fetchEnvConfig(baseUrl: string) {
   // Can we feed this data to playwright from the deployment code, somehow?
   // See also deployment/stacks/deployFrontend.ts@deployTimeConfig
   const url = `${baseUrl}/env-config.js`;
-  const response = await fetch(url);
-  const body = await response.text();
-  if (!body) {
+  const response = await makeRequestThroughPlaywright(new Request(url));
+  if (response.status !== 200) {
     throw new Error(`Failed to fetch env config at ${url}`);
   }
-  const keyValuePairs = body
-    .split("\n")
+  const keyValuePairs = response
+    .text!.split("\n")
     .map((line) => /^\s*(\S+): "(.*)",$/.exec(line))
     .filter((match) => !!match)
     .map((match) => match.slice(1));
@@ -139,9 +140,8 @@ async function fetchCredentials(context: Pick<Context, "jwt" | "environment">) {
   const jwt = context.jwt;
 
   async function queryCognito(target: string, identityFields: object) {
-    const response = await fetch(
-      "https://cognito-identity.us-east-1.amazonaws.com/",
-      {
+    const response = await makeRequestThroughPlaywright(
+      new Request("https://cognito-identity.us-east-1.amazonaws.com/", {
         method: "POST",
         headers: {
           ["content-type"]: "application/x-amz-json-1.1",
@@ -153,13 +153,13 @@ async function fetchCredentials(context: Pick<Context, "jwt" | "environment">) {
           },
           ...identityFields,
         }),
-      }
+      })
     );
     if (response.status !== 200) {
       console.error(`${target} request rejected!`);
-      throw new Error(await response.text());
+      throw new Error(response.text);
     }
-    return await response.json();
+    return response.json;
   }
 
   const identityResponse = await queryCognito(
@@ -179,3 +179,55 @@ function removeTrailingSlash(baseUrl: string | undefined) {
   }
   return baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
 }
+
+export async function makeRequestThroughPlaywright(testRequest: Request) {
+  const playwrightContext = await request.newContext();
+  const method = testRequest.method;
+  const url = testRequest.url;
+  const headers = Object.fromEntries(testRequest.headers.entries());
+  const data = testRequest.body ? await text(testRequest.body) : undefined;
+
+  async function callAppropriateMethod() {
+    switch (method) {
+      case "GET":
+        return await playwrightContext.get(url, { headers });
+      case "PUT":
+        return await playwrightContext.put(url, { headers, data });
+      case "POST":
+        return await playwrightContext.post(url, { headers, data });
+      case "DELETE":
+        return await playwrightContext.delete(url, { headers });
+      default:
+        throw new Error(`Not implemented: Playwright wrapper for ${method}`);
+    }
+  }
+
+  try {
+    const response = await callAppropriateMethod();
+    const responseData: ResponseData = {
+      status: response.status(),
+      headers: response.headers(),
+    };
+    const contentType = responseData.headers["content-type"];
+    if (
+      contentType === "application/json" ||
+      contentType === "application/x-amz-json-1.1"
+    ) {
+      responseData.json = await response.json();
+    } else {
+      responseData.text = await response.text();
+    }
+    return responseData;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  } finally {
+    await playwrightContext.dispose();
+  }
+}
+type ResponseData = {
+  status: number;
+  headers: Record<string, string>;
+  text?: string;
+  json?: any;
+};

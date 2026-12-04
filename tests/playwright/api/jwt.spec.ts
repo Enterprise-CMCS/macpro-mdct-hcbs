@@ -4,7 +4,8 @@ import {
   buildContext,
   Context,
   createSignedRequest,
-} from "../utils/networkContext";
+  makeRequestThroughPlaywright,
+} from "../utils/networkUtils";
 
 /*
  * Every request sent from the frontend to the backend has two signatures.
@@ -40,7 +41,7 @@ test("should accept a valid JWT", async ({ baseURL }) => {
   const context = await buildContext(baseURL, stateUserAuthPath);
   const baseRequest = await buildRequest(context, userState);
   const signedRequest = await createSignedRequest(context, baseRequest);
-  const response = await fetch(signedRequest);
+  const response = await makeRequestThroughPlaywright(signedRequest);
   expect(response.status).toBe(Status.Ok);
 });
 
@@ -54,7 +55,7 @@ test("should reject an unsigned request with valid JWT", async ({
     baseRequest.url.includes("localstack"),
     "Localstack does not verify request signatures"
   );
-  const response = await fetch(baseRequest);
+  const response = await makeRequestThroughPlaywright(baseRequest);
   expect(response.status).toBe(Status.Forbidden);
 });
 
@@ -63,7 +64,7 @@ test("should reject a request for the wrong state", async ({ baseURL }) => {
   const context = await buildContext(baseURL, stateUserAuthPath);
   const baseRequest = await buildRequest(context, otherState);
   const signedRequest = await createSignedRequest(context, baseRequest);
-  const response = await fetch(signedRequest);
+  const response = await makeRequestThroughPlaywright(signedRequest);
   expect(response.status).toBe(Status.Forbidden);
 });
 
@@ -77,7 +78,7 @@ test("should reject a request with an unsigned JWT", async ({ baseURL }) => {
   baseRequest.headers.set("x-api-key", unsignedJwt);
 
   const signedRequest = await createSignedRequest(context, baseRequest);
-  const response = await fetch(signedRequest);
+  const response = await makeRequestThroughPlaywright(signedRequest);
   expect(response.status).toBe(Status.Unauthenticated);
 });
 
@@ -97,7 +98,7 @@ test("should be able to rebuild a valid JWT", async ({ baseURL }) => {
   baseRequest.headers.set("x-api-key", rebuiltJwt);
 
   const signedRequest = await createSignedRequest(context, baseRequest);
-  const response = await fetch(signedRequest);
+  const response = await makeRequestThroughPlaywright(signedRequest);
   expect(response.status).toBe(Status.Forbidden); // 403 comes from the lambda
 });
 
@@ -118,7 +119,7 @@ test("should reject a request with tampered JWT", async ({ baseURL }) => {
   baseRequest.headers.set("x-api-key", rebuiltJwt);
 
   const signedRequest = await createSignedRequest(context, baseRequest);
-  const response = await fetch(signedRequest);
+  const response = await makeRequestThroughPlaywright(signedRequest);
   expect(response.status).toBe(Status.Unauthenticated); // 401 comes from authentication
 });
 
