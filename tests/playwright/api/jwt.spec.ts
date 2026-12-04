@@ -28,8 +28,8 @@ import {
  * so we supplement these tests with services/app-api/utils/jwt.test.ts
  */
 
-const userState = process.env.TEST_STATE!;
-const otherState = userState === "TX" ? "CO" : "TX";
+const userState = true;
+const otherState = false;
 const Status = {
   Ok: 200,
   Unauthenticated: 401,
@@ -124,9 +124,11 @@ test("should reject a request with tampered JWT", async ({ baseURL }) => {
 });
 
 /** Create a Request to getReportsForState, including a valid JWT */
-async function buildRequest(context: Context, stateAbbr: string) {
+async function buildRequest(context: Context, useSameState: boolean) {
+  let state = JSON.parse(atob(context.jwt.split(".")[1]))["custom:cms_state"];
+  if (!useSameState) state = state === "TX" ? "CO" : "TX";
   const API_URL = context.environment.API_URL;
-  return new Request(`${API_URL}/reports/QMS/${stateAbbr}`, {
+  return new Request(`${API_URL}/reports/QMS/${state}`, {
     headers: { "x-api-key": context.jwt },
   });
 }
