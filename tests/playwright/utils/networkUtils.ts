@@ -180,6 +180,13 @@ function removeTrailingSlash(baseUrl: string | undefined) {
   return baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
 }
 
+/**
+ * Send the given network request through Playwright.
+ *
+ * This makes Playwright aware that the request is happening.
+ * If we were to do a simple `fetch()`,
+ * Playwright could not give us any diagnostic info in the test runner UI.
+ */
 export async function makeRequestThroughPlaywright(testRequest: Request) {
   const playwrightContext = await request.newContext();
   const method = testRequest.method;
