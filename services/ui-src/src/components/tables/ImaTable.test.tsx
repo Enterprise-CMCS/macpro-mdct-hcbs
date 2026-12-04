@@ -67,12 +67,42 @@ describe("<ImaTable />", () => {
         screen.getByRole("columnheader", { name: column.label })
       ).toBeVisible();
     }
+    expect(screen.getByRole("columnheader", { name: "Delete" })).toHaveClass(
+      "ima-delete-cell"
+    );
+    for (const row of screen.getAllByRole("row").slice(1)) {
+      expect(within(row).getAllByRole("cell").at(-1)).toHaveClass(
+        "ima-delete-cell"
+      );
+    }
   });
 
   it("should hide the delete column when no user-created rows exist", () => {
     render(imaTableComponent);
 
     expect(screen.queryByRole("columnheader", { name: "Delete" })).toBeNull();
+    expect(document.querySelector(".ima-delete-cell")).toBeNull();
+  });
+
+  it("should not mark the last column as a delete column in a wide table without one", () => {
+    const wideColumns: ImaTableColumn[] = [
+      columns[0],
+      ...Array.from({ length: 5 }, (_, index) => ({
+        id: `answer-${index}`,
+        label: `Answer ${index}`,
+        type: "answer" as const,
+      })),
+    ];
+    render(
+      <ImaTable
+        {...defaultProps}
+        columns={wideColumns}
+        allowUserCreatedRows={false}
+      />
+    );
+
+    expect(screen.getByRole("table")).toHaveClass("ima-table--extra-wide");
+    expect(screen.getAllByRole("columnheader")).toHaveLength(6);
     expect(document.querySelector(".ima-delete-cell")).toBeNull();
   });
 

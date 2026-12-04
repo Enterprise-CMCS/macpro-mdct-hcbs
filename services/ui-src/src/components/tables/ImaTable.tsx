@@ -83,7 +83,13 @@ export const ImaTable = ({
         <Thead>
           <Tr>
             {visibleColumns.map((column) => (
-              <Th key={column.id} scope="col">
+              <Th
+                key={column.id}
+                scope="col"
+                className={
+                  column.type === "delete" ? "ima-delete-cell" : undefined
+                }
+              >
                 {column.label}
               </Th>
             ))}

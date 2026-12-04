@@ -304,7 +304,7 @@ const imaVariant = {
         "&:nth-of-type(4)": {
           width: "19%",
         },
-        "&:last-of-type:nth-of-type(n + 5)": {
+        "&.ima-delete-cell": {
           width: "4.5rem",
           minWidth: "4.5rem",
           textAlign: "center",
@@ -317,7 +317,7 @@ const imaVariant = {
           width: "36%",
           textAlign: "left",
         },
-        "&:last-of-type:nth-of-type(n + 5)": {
+        "&.ima-delete-cell": {
           width: "4.5rem",
           minWidth: "4.5rem",
           whiteSpace: "nowrap",
