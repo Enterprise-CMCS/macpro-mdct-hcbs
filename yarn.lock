@@ -7699,11 +7699,11 @@ __metadata:
     "@types/jsdom": "npm:20.0.0"
     "@types/node": "npm:^22.5.1"
     "@vitest/coverage-v8": "npm:^4.1.12"
+    aws-jwt-verify: "npm:^5.2.1"
     aws-sdk-client-mock: "npm:~4.1.0"
     dompurify: "npm:^3.4.17"
     dotenv: "npm:^16.4.5"
     jsdom: "npm:^26.0.0"
-    jwt-decode: "npm:3.1.2"
     kafkajs: "npm:^2.2.4"
     ksuid: "npm:^3.0.0"
     ts-node: "npm:^10.9.2"
@@ -7832,6 +7832,13 @@ __metadata:
   bin:
     cdk: bin/cdk
   checksum: 10c0/c31fe5e8842d865a6e58b930ed1c48048106c64d79601c4f3e9b09ac9296df3b60f56404f24a4a88cdd571f56803fa5f1e38d11b20f354942b67a517d1602191
+  languageName: node
+  linkType: hard
+
+"aws-jwt-verify@npm:^5.2.1":
+  version: 5.2.1
+  resolution: "aws-jwt-verify@npm:5.2.1"
+  checksum: 10c0/f1944ddf28ffab0dc347abe130d4c41a912f282ab4686156c42c20c5b081545b7a9b1851e7749acf5153709d2e0cb77e7a21c6db8c32c381f6a8df3c0b495c44
   languageName: node
   linkType: hard
 
@@ -9509,13 +9516,6 @@ __metadata:
   version: 6.2.0
   resolution: "just-extend@npm:6.2.0"
   checksum: 10c0/d41cbdb6d85b986d4deaf2144d81d4f7266cd408fc95189d046d63f610c2dc486b141aeb6ef319c2d76fe904d45a6bb31f19b098ff0427c35688e0c383fc0511
-  languageName: node
-  linkType: hard
-
-"jwt-decode@npm:3.1.2":
-  version: 3.1.2
-  resolution: "jwt-decode@npm:3.1.2"
-  checksum: 10c0/a951547946b5e8b1d9df818152d6b1dbaf13eebb3a6e6daceedf888968f5d255959852c8188aae2c825dc9104a99d25cb6c23f25d76545d1aa0315b968b6912e
   languageName: node
   linkType: hard
 
