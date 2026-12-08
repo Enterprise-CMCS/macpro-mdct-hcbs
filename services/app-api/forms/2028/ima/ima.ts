@@ -706,7 +706,7 @@ export const imaReportTemplate: ReportBase = {
         {
           type: ElementType.Divider,
           id: "divider",
-          showWhenNonCompliant: ["investigation-referrals-question"],
+          showWhenNonCompliant: ["investigation-referrals-table"],
         },
         {
           type: ElementType.ComplianceAlert,
@@ -714,13 +714,13 @@ export const imaReportTemplate: ReportBase = {
           status: AlertTypes.WARNING,
           title: "This incident management system appears to be non-compliant.",
           text: "To be found in compliance, if the state refers critical incidents to another entity for investigation, then the state and entity must both share status and resolution.",
-          controllerElementId: ["investigation-referrals-question"],
+          controllerElementId: ["investigation-referrals-table"],
         },
         {
           type: ElementType.TextAreaField,
           id: "noncompliance-justification",
           label: "Justification for system noncompliance:",
-          showWhenNonCompliant: ["investigation-referrals-question"],
+          showWhenNonCompliant: ["investigation-referrals-table"],
           required: true,
         },
         {
@@ -728,7 +728,7 @@ export const imaReportTemplate: ReportBase = {
           id: "timeline-justification",
           label:
             "What actions will the state take to fully demonstrate compliance? Include a timeline for these actions.",
-          showWhenNonCompliant: ["investigation-referrals-question"],
+          showWhenNonCompliant: ["investigation-referrals-table"],
           required: true,
         },
       ],

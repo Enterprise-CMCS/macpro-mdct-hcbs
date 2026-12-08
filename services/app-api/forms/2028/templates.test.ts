@@ -244,7 +244,7 @@ describe("IMA Investigation Referrals", () => {
     ]);
   });
 
-  it("uses the parent radio to control the non-compliance elements", () => {
+  it("uses the referral table to control the non-compliance elements", () => {
     for (const id of [
       "divider",
       "noncompliance-justification",
@@ -252,14 +252,14 @@ describe("IMA Investigation Referrals", () => {
     ]) {
       expect(page.elements!.find((element) => element.id === id)).toMatchObject(
         {
-          showWhenNonCompliant: [mainQuestion.id],
+          showWhenNonCompliant: ["investigation-referrals-table"],
         }
       );
     }
     expect(
       page.elements!.find(({ id }) => id === "compliance-alert")
     ).toMatchObject({
-      controllerElementId: [mainQuestion.id],
+      controllerElementId: ["investigation-referrals-table"],
     });
     for (const id of [
       "noncompliance-justification",
