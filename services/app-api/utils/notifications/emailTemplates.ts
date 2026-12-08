@@ -57,8 +57,9 @@ Please follow the steps below to access the submission within the portal:
 
 1. Log in to the MDCT Portal: https://mdcthcbs.cms.gov/
 2. Select ${report.type}.
-3. Find ${report.name}.
-4. Select the report to begin your review.
+3. Select ${report.state}.
+4. Find ${report.name}.
+5. Select the report to begin your review.
 
 If you believe this status change was made in error or have questions, please reach out to the HCBS support desk at mdct_help@cms.hhs.gov.
 
@@ -71,6 +72,7 @@ The HCBS Team`,
 <p>Update summary</p>
 <ul>
   <li>Report: ${report.type}</li>
+  <li>State/Territory: ${report.state}</li>
   <li>Report name: ${name}</li>
   <li>New status: Submitted</li>
   <li>Date of change: ${formatDate(report.submitted)}</li>
@@ -79,6 +81,7 @@ The HCBS Team`,
 <ol>
   <li>Log in to the <a href="https://mdcthcbs.cms.gov/">MDCT Portal</a>.</li>
   <li>Select ${report.type}.</li>
+  <li>Select ${report.state}.</li>
   <li>Find ${name}.</li>
   <li>Select the report to begin your review.</li>
 </ol>
@@ -112,8 +115,9 @@ Please follow the steps below to access the report within the portal:
 
 1. Log in to the MDCT Portal: https://mdcthcbs.cms.gov/
 2. Select ${report.type}.
-3. Find ${report.name}.
-4. Select the report to begin making your revisions.
+3. Select ${report.state}.
+4. Find ${report.name}.
+5. Select the report to begin making your revisions.
 
 If you believe this status change was made in error, or if you have questions regarding the requirements for this new status, please reach out to the HCBS support desk at mdct_help@cms.hhs.gov.
 
@@ -126,6 +130,7 @@ The HCBS Team`,
 <p>Update summary</p>
 <ul>
   <li>Report: ${report.type}</li>
+  <li>State/Territory: ${report.state}</li>
   <li>Report name: ${name}</li>
   <li>New status: In Revision</li>
   <li>Date of change: ${formatDate(undefined)}</li>
@@ -134,6 +139,7 @@ The HCBS Team`,
 <ol>
   <li>Log in to the <a href="https://mdcthcbs.cms.gov/">MDCT Portal</a>.</li>
   <li>Select ${report.type}.</li>
+  <li>Select ${report.state}.</li>
   <li>Find ${name}.</li>
   <li>Select the report to begin making your revisions.</li>
 </ol>
