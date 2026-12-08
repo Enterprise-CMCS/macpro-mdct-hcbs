@@ -48,6 +48,7 @@ export const submittedTemplate = (report: Report) => {
 Update summary
 
 - Report: ${report.type}
+- State/Territory: ${report.state}
 - Report name: ${report.name}
 - New status: Submitted
 - Date of change: ${formatDate(report.submitted)}
@@ -102,6 +103,7 @@ export const inRevisionTemplate = (report: Report) => {
 Update summary
 
 - Report: ${report.type}
+- State/Territory: ${report.state}
 - Report name: ${report.name}
 - New status: In Revision
 - Date of change: ${formatDate(undefined)}
