@@ -39,12 +39,14 @@ export async function createSignedRequest(context: Context, request: Request) {
   const signedHttpRequest = await signer.sign(
     // Translate the node Request into an AWS HttpRequest
     new HttpRequest({
+      method: request.method,
       headers: {
         host: url.host,
         ...Object.fromEntries(request.headers.entries()),
       },
       port: url.port ? Number(url.port) : undefined,
-      path: url.pathname,
+      path: url.pathname + url.search,
+      body: request.body || "",
     })
   );
   return new Request(request, { headers: signedHttpRequest.headers });
@@ -194,23 +196,12 @@ export async function makeRequestThroughPlaywright(testRequest: Request) {
   const headers = Object.fromEntries(testRequest.headers.entries());
   const data = testRequest.body ? await text(testRequest.body) : undefined;
 
-  async function callAppropriateMethod() {
-    switch (method) {
-      case "GET":
-        return await playwrightContext.get(url, { headers });
-      case "PUT":
-        return await playwrightContext.put(url, { headers, data });
-      case "POST":
-        return await playwrightContext.post(url, { headers, data });
-      case "DELETE":
-        return await playwrightContext.delete(url, { headers });
-      default:
-        throw new Error(`Not implemented: Playwright wrapper for ${method}`);
-    }
-  }
-
   try {
-    const response = await callAppropriateMethod();
+    const response = await playwrightContext.fetch(url, {
+      method,
+      headers,
+      data,
+    });
     const responseData: ResponseData = {
       status: response.status(),
       headers: response.headers(),
