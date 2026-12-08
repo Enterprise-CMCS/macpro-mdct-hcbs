@@ -56,8 +56,8 @@ Update summary
 Please follow the steps below to access the submission within the portal:
 
 1. Log in to the MDCT Portal: https://mdcthcbs.cms.gov/
-2. Select ${report.type}.
-3. Select ${report.state}.
+2. Select ${report.state}.
+3. Select ${report.type}.
 4. Find ${report.name}.
 5. Select the report to begin your review.
 
@@ -80,8 +80,8 @@ The HCBS Team`,
 <p>Please follow the steps below to access the submission within the portal:</p>
 <ol>
   <li>Log in to the <a href="https://mdcthcbs.cms.gov/">MDCT Portal</a>.</li>
-  <li>Select ${report.type}.</li>
   <li>Select ${report.state}.</li>
+  <li>Select ${report.type}.</li>
   <li>Find ${name}.</li>
   <li>Select the report to begin your review.</li>
 </ol>
@@ -114,8 +114,8 @@ Update summary
 Please follow the steps below to access the report within the portal:
 
 1. Log in to the MDCT Portal: https://mdcthcbs.cms.gov/
-2. Select ${report.type}.
-3. Select ${report.state}.
+2. Select ${report.state}.
+3. Select ${report.type}.
 4. Find ${report.name}.
 5. Select the report to begin making your revisions.
 
@@ -138,8 +138,8 @@ The HCBS Team`,
 <p>Please follow the steps below to access the report within the portal:</p>
 <ol>
   <li>Log in to the <a href="https://mdcthcbs.cms.gov/">MDCT Portal</a>.</li>
-  <li>Select ${report.type}.</li>
   <li>Select ${report.state}.</li>
+  <li>Select ${report.type}.</li>
   <li>Find ${name}.</li>
   <li>Select the report to begin making your revisions.</li>
 </ol>
