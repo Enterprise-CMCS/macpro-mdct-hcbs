@@ -169,14 +169,23 @@ describe("IMA Investigation Referrals", () => {
     expect(mainQuestion).not.toHaveProperty("nonCompliantOn");
   });
 
-  it("configures the referral table's rows, answer columns, and compliance rule", () => {
-    const table = mainQuestion.choices.find(({ value }) => value === "yes")!
-      .checkedChildren![0] as ImaTableTemplate;
+  it("defaults the referral question to Yes", () => {
+    expect(mainQuestion.answer).toBe("yes");
+  });
+
+  it("configures the referral table's rows, answer columns, compliance rule, and No-hide condition", () => {
+    const table = page.elements!.find(
+      ({ id }) => id === "investigation-referrals-table"
+    ) as ImaTableTemplate;
 
     expect(table).toMatchObject({
       id: "investigation-referrals-table",
       type: ElementType.ImaTable,
       complianceRule: ComplianceRules.AnyPartialOrAllNotReferred,
+      hideCondition: {
+        controllerElementId: mainQuestion.id,
+        answer: "no",
+      },
     });
     expect(table.rows).toEqual(INVESTIGATION_REFERRAL_TYPES);
     expect(
@@ -194,14 +203,19 @@ describe("IMA Investigation Referrals", () => {
     ).toBeUndefined();
   });
 
-  it("nests the required follow-up after the table and entity checkboxes under Yes", () => {
-    const followUp = mainQuestion.choices.find(({ value }) => value === "yes")!
-      .checkedChildren![1] as RadioTemplate;
+  it("places the required follow-up after the table, hidden when No is selected", () => {
+    const followUp = page.elements!.find(
+      ({ id }) => id === "investigation-referrals-follow-up"
+    ) as RadioTemplate;
 
     expect(followUp).toMatchObject({
       id: "investigation-referrals-follow-up",
       type: ElementType.Radio,
       required: true,
+      hideCondition: {
+        controllerElementId: mainQuestion.id,
+        answer: "no",
+      },
     });
     expect(followUp.choices.map(({ value }) => value)).toEqual(["yes", "no"]);
     expect(

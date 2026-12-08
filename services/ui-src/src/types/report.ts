@@ -527,6 +527,7 @@ export type ImaTableTemplate = {
   rows: ImaTableRow[];
   answer?: ImaTableRow[];
   complianceRule: ComplianceRule;
+  hideCondition?: HideCondition;
 };
 
 export type EligibilityTableItem = {

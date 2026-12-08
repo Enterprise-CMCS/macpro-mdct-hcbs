@@ -569,122 +569,129 @@ export const imaReportTemplate: ReportBase = {
           label:
             "Does the state refer critical incidents to another entity for investigation?",
           required: true,
+          answer: "yes",
+          choices: [
+            {
+              label: "Yes",
+              value: "yes",
+            },
+            {
+              label: "No",
+              value: "no",
+            },
+          ],
+        },
+        {
+          type: ElementType.ImaTable,
+          id: "investigation-referrals-table",
+          caption: "Investigation Referrals Table",
+          label:
+            "Select the option that best describes how critical incident information is shared with each entity:",
+          helperText:
+            'Choose "No Referral" if incidents aren\'t sent to the entity, or "No Info Shared" if they don\'t share back. For active sharing, specify if the state receives only the Status, only the Resolution, or Both.',
+          errorMessage: "Not compliant.",
+          columns: [
+            {
+              id: "investigation-referrals-description",
+              label: "Data Sources",
+              type: "description",
+            },
+            {
+              id: "not-referred",
+              label: "No Referral",
+              type: "answer",
+            },
+            {
+              id: "no-info-shared",
+              label: "No Info Shared",
+              type: "answer",
+            },
+            {
+              id: "status-only",
+              label: "Status Only",
+              type: "answer",
+            },
+            {
+              id: "resolution-only",
+              label: "Resolution Only",
+              type: "answer",
+            },
+            {
+              id: "both",
+              label: "Status & Resolution",
+              type: "answer",
+            },
+          ],
+          rows: [...INVESTIGATION_REFERRAL_TYPES],
+          complianceRule: ComplianceRules.AnyPartialOrAllNotReferred,
+          hideCondition: {
+            controllerElementId: "investigation-referrals-question",
+            answer: "no",
+          },
+        },
+        {
+          type: ElementType.Radio,
+          id: "investigation-referrals-follow-up",
+          label:
+            "Does that state have an interagency information-sharing agreement (e.g. MOU) with any entities?",
+          required: true,
+          hideCondition: {
+            controllerElementId: "investigation-referrals-question",
+            answer: "no",
+          },
           choices: [
             {
               label: "Yes",
               value: "yes",
               checkedChildren: [
                 {
-                  type: ElementType.ImaTable,
-                  id: "investigation-referrals-table",
-                  caption: "Investigation Referrals Table",
+                  type: ElementType.Checkbox,
+                  id: "investigation-referrals-entities",
                   label:
-                    "Select the option that best describes how critical incident information is shared with each entity:",
-                  helperText:
-                    'Choose "No Referral" if incidents aren\'t sent to the entity, or "No Info Shared" if they don\'t share back. For active sharing, specify if the state receives only the Status, only the Resolution, or Both.',
-                  errorMessage: "Not compliant.",
-                  columns: [
-                    {
-                      id: "investigation-referrals-description",
-                      label: "Data Sources",
-                      type: "description",
-                    },
-                    {
-                      id: "not-referred",
-                      label: "No Referral",
-                      type: "answer",
-                    },
-                    {
-                      id: "no-info-shared",
-                      label: "No Info Shared",
-                      type: "answer",
-                    },
-                    {
-                      id: "status-only",
-                      label: "Status Only",
-                      type: "answer",
-                    },
-                    {
-                      id: "resolution-only",
-                      label: "Resolution Only",
-                      type: "answer",
-                    },
-                    {
-                      id: "both",
-                      label: "Status & Resolution",
-                      type: "answer",
-                    },
-                  ],
-                  rows: [...INVESTIGATION_REFERRAL_TYPES],
-                  complianceRule: ComplianceRules.AnyPartialOrAllNotReferred,
-                },
-                {
-                  type: ElementType.Radio,
-                  id: "investigation-referrals-follow-up",
-                  label:
-                    "Does that state have an interagency information-sharing agreement (e.g. MOU) with any entities?",
+                    "Which entities have an information-sharing agreement?",
                   required: true,
                   choices: [
                     {
-                      label: "Yes",
-                      value: "yes",
-                      checkedChildren: [
-                        {
-                          type: ElementType.Checkbox,
-                          id: "investigation-referrals-entities",
-                          label:
-                            "Which entities have an information-sharing agreement?",
-                          required: true,
-                          choices: [
-                            {
-                              label: "Provider licensing and/or credentialing",
-                              value: "provider-licensing-credentialing",
-                            },
-                            {
-                              label:
-                                "Provider screening, enrollment, suspension and termination",
-                              value:
-                                "provider-screening-enrollment-suspension-termination",
-                            },
-                            {
-                              label: "Agency that manages the Abuse Registry",
-                              value: "abuse-registry-agency",
-                            },
-                            {
-                              label: "Adult Protective Services (APS)",
-                              value: "adult-protective-services",
-                            },
-                            {
-                              label: "Child Protective Services (CPS)",
-                              value: "child-protective-services",
-                            },
-                            {
-                              label: "Medicaid Fraud Control Unit (MFCU)",
-                              value: "medicaid-fraud-control-unit",
-                            },
-                            {
-                              label: "Neighboring states",
-                              value: "neighboring-states",
-                            },
-                            {
-                              label: "State Medicaid Agency",
-                              value: "state-medicaid-agency",
-                            },
-                            {
-                              label: "Operating Agency",
-                              value: "operating-agency",
-                            },
-                            {
-                              label: "Other entity",
-                              value: "other-entity",
-                            },
-                          ],
-                        },
-                      ],
+                      label: "Provider licensing and/or credentialing",
+                      value: "provider-licensing-credentialing",
                     },
                     {
-                      label: "No",
-                      value: "no",
+                      label:
+                        "Provider screening, enrollment, suspension and termination",
+                      value:
+                        "provider-screening-enrollment-suspension-termination",
+                    },
+                    {
+                      label: "Agency that manages the Abuse Registry",
+                      value: "abuse-registry-agency",
+                    },
+                    {
+                      label: "Adult Protective Services (APS)",
+                      value: "adult-protective-services",
+                    },
+                    {
+                      label: "Child Protective Services (CPS)",
+                      value: "child-protective-services",
+                    },
+                    {
+                      label: "Medicaid Fraud Control Unit (MFCU)",
+                      value: "medicaid-fraud-control-unit",
+                    },
+                    {
+                      label: "Neighboring states",
+                      value: "neighboring-states",
+                    },
+                    {
+                      label: "State Medicaid Agency",
+                      value: "state-medicaid-agency",
+                    },
+                    {
+                      label: "Operating Agency",
+                      value: "operating-agency",
+                    },
+                    {
+                      label: "Other entity",
+                      value: "other-entity",
                     },
                   ],
                 },

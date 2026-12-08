@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ImaTable } from "components";
 import { ImaTableRow, ImaTableTemplate } from "types";
 import { isImaTableNonCompliant } from "utils/state/reportLogic/compliance";
+import { useElementIsHidden } from "utils/state/hooks/useElementIsHidden";
 import { PageElementProps } from "../Elements";
 
 const identifyUserCreatedRows = (
@@ -32,6 +33,7 @@ export const ImaTableElement = (props: PageElementProps<ImaTableTemplate>) => {
     userCreatedRowLabel,
     errorMessage,
     allowUserCreatedRows,
+    hideCondition,
   } = element;
 
   const [rows, setRows] = useState<ImaTableRow[]>(() =>
@@ -40,6 +42,9 @@ export const ImaTableElement = (props: PageElementProps<ImaTableTemplate>) => {
       element.rows
     )
   );
+
+  const hideElement = useElementIsHidden(hideCondition);
+  if (hideElement) return null;
 
   const save = (updatedRows: ImaTableRow[]) => {
     const { nonCompliantRowIds } = isImaTableNonCompliant({
