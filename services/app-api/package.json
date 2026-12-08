@@ -13,7 +13,7 @@
     "@aws-sdk/lib-dynamodb": "~3.1100.0",
     "@launchdarkly/node-server-sdk": "^9.11.1",
     "aws-jwt-verify": "^5.2.1",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "jsdom": "^26.0.0",
     "kafkajs": "^2.2.4",
     "ksuid": "^3.0.0",

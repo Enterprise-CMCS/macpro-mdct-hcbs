@@ -90,6 +90,7 @@ describe("<ImaTableElement />", () => {
     expect(
       screen.getByRole("button", { name: "Delete Saved user created incident" })
     ).toBeVisible();
+    expect(screen.getByRole("columnheader", { name: "Delete" })).toBeVisible();
   });
 
   it("should persist a selected answer", async () => {
@@ -142,9 +143,11 @@ describe("<ImaTableElement />", () => {
   it("should add, edit, and delete a user-created row", async () => {
     render(<ImaTableElementWrapper />);
 
+    expect(screen.queryByRole("columnheader", { name: "Delete" })).toBeNull();
     await userEvent.click(
       screen.getByRole("button", { name: "Add other incident type" })
     );
+    expect(screen.getByRole("columnheader", { name: "Delete" })).toBeVisible();
 
     const description = screen.getByRole("textbox", {
       name: "Other incident type:",
@@ -153,6 +156,8 @@ describe("<ImaTableElement />", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete Other" }));
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Delete" })).toBeNull();
+    expect(document.querySelector(".ima-delete-heading")).toBeNull();
     expect(updateSpy).toHaveBeenLastCalledWith({
       answer: [
         {
@@ -168,6 +173,21 @@ describe("<ImaTableElement />", () => {
         },
       ],
     });
+  });
+
+  it("keeps the delete column while any added rows remain", async () => {
+    render(<ImaTableElementWrapper />);
+    const add = screen.getByRole("button", { name: "Add other incident type" });
+    await userEvent.click(add);
+    await userEvent.click(add);
+    await userEvent.click(
+      screen.getAllByRole("button", { name: "Delete new incident type" })[0]
+    );
+    expect(screen.getByRole("columnheader", { name: "Delete" })).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Delete new incident type" })
+    );
+    expect(screen.queryByRole("columnheader", { name: "Delete" })).toBeNull();
   });
 
   testA11y(<ImaTableElementWrapper />);

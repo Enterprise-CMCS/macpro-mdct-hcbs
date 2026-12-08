@@ -175,7 +175,7 @@ const imaVariant = {
     maxWidth: "685px",
     marginTop: "1rem",
     boxShadow: "0 4px 4px -1px rgba(0, 0, 0, 0.25)",
-    th: {
+    "thead th, tfoot th": {
       padding: "0.45rem 0.5rem",
       backgroundColor: "palette.primary_darkest",
       color: "palette.white",
@@ -186,6 +186,7 @@ const imaVariant = {
       border: "none",
       "&:first-of-type": {
         width: "58%",
+        paddingLeft: "16px",
       },
       "&:nth-of-type(2)": {
         width: "13%",
@@ -304,7 +305,7 @@ const imaVariant = {
         "&:nth-of-type(4)": {
           width: "19%",
         },
-        "&:last-of-type": {
+        "&.ima-delete-heading": {
           width: "4.5rem",
           minWidth: "4.5rem",
           textAlign: "center",
@@ -317,7 +318,7 @@ const imaVariant = {
           width: "36%",
           textAlign: "left",
         },
-        "&:last-of-type": {
+        "&.ima-delete-cell": {
           width: "4.5rem",
           minWidth: "4.5rem",
           whiteSpace: "nowrap",
