@@ -1,6 +1,9 @@
 import { ComponentStyleConfig } from "@chakra-ui/react";
 
 const baseStyles = {
+  dialogContainer: {
+    scrollbarGutter: "stable",
+  },
   dialog: {
     minWidth: "500px",
     ".close": {

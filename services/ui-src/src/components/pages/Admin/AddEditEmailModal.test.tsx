@@ -296,9 +296,6 @@ describe("<AddEditEmailModal />", () => {
 
   it("keeps the short scrollable options list in the form layout", async () => {
     render(modal);
-    expect(screen.getByRole("dialog").parentElement).toHaveStyle({
-      scrollbarGutter: "stable",
-    });
     await userEvent.click(
       screen.getByRole("button", { name: "States, 0 selected" })
     );

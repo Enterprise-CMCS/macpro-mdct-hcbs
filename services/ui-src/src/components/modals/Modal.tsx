@@ -8,7 +8,6 @@ import {
   Modal as ChakraModal,
   ModalBody,
   ModalContent,
-  ModalContentProps,
   ModalFooter,
   ModalHeader,
   ModalOverlay,
@@ -26,7 +25,6 @@ export const Modal = ({
   children,
   disableConfirm,
   footer,
-  contentContainerProps,
 }: Props) => {
   const { isMobile } = useBreakpoint();
 
@@ -38,7 +36,7 @@ export const Modal = ({
       size={isMobile ? "sm" : "md"}
     >
       <ModalOverlay />
-      <ModalContent containerProps={contentContainerProps}>
+      <ModalContent>
         <ModalHeader>
           <Heading as="h1" sx={sx.modalHeaderText}>
             {content.heading}
@@ -110,7 +108,6 @@ interface Props {
   formId?: string;
   children?: ReactNode;
   footer?: ReactNode;
-  contentContainerProps?: ModalContentProps["containerProps"];
 }
 
 const sx = {
