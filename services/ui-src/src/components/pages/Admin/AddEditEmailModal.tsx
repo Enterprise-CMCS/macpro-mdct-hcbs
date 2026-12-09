@@ -159,6 +159,7 @@ export const AddEditEmailModal = ({
   return (
     <Modal
       modalDisclosure={modalDisclosure}
+      contentContainerProps={{ sx: sx.modalContainer }}
       content={{
         heading: assignment ? "Edit Assignments" : "Add Email",
         actionButtonText: "Save",
@@ -254,6 +255,9 @@ export const AddEditEmailModal = ({
 };
 
 const sx = {
+  modalContainer: {
+    scrollbarGutter: "stable",
+  },
   label: {
     fontWeight: "bold",
   },
