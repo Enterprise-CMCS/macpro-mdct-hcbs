@@ -19,43 +19,15 @@ import { isLocalStack } from "../local/util.ts";
 import { LambdaDynamoEventSource } from "../constructs/lambda-dynamo-event.ts";
 import { isDefined } from "../utils/misc.ts";
 
-interface CreateApiComponentsProps {
+export function createApiGateway(props: {
   scope: Construct;
   stage: string;
   project: string;
   isDev: boolean;
-  tables: DynamoDBTable[];
-  vpc: ec2.IVpc;
-  kafkaAuthorizedSubnets: ec2.ISubnet[];
-  brokerString: string;
-  launchDarklyServer?: string;
-}
-
-export function createApiComponents(props: CreateApiComponentsProps) {
-  const {
-    scope,
-    stage,
-    project,
-    isDev,
-    vpc,
-    kafkaAuthorizedSubnets,
-    brokerString,
-    tables,
-    launchDarklyServer,
-  } = props;
+}) {
+  const { scope, stage, project, isDev } = props;
 
   const service = "app-api";
-
-  const kafkaSecurityGroup = new ec2.SecurityGroup(
-    scope,
-    "KafkaSecurityGroup",
-    {
-      vpc,
-      description:
-        "Security Group for streaming functions. Egress all is set by default.",
-      allowAllOutbound: true,
-    }
-  );
 
   const logGroup = new logs.LogGroup(scope, "ApiAccessLogs", {
     removalPolicy: isDev ? RemovalPolicy.DESTROY : RemovalPolicy.RETAIN,
@@ -72,7 +44,7 @@ export function createApiComponents(props: CreateApiComponentsProps) {
       loggingLevel: isDev
         ? apigateway.MethodLoggingLevel.OFF
         : apigateway.MethodLoggingLevel.INFO,
-      dataTraceEnabled: true,
+      dataTraceEnabled: stage !== "production",
       metricsEnabled: false,
       throttlingBurstLimit: 5000,
       throttlingRateLimit: 10000,
@@ -110,6 +82,78 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     },
   });
 
+  if (!isLocalStack) {
+    const waf = new WafConstruct(
+      scope,
+      "ApiWafConstruct",
+      {
+        name: `${project}-${stage}-${service}`,
+        blockRequestBodyOver8KB: false,
+      },
+      "REGIONAL"
+    );
+
+    new wafv2.CfnWebACLAssociation(scope, "WebACLAssociation", {
+      resourceArn: api.deploymentStage.stageArn,
+      webAclArn: waf.webAcl.attrArn,
+    });
+  }
+
+  const apiGatewayRestApiUrl = api.url.slice(0, -1);
+
+  new CfnOutput(scope, "ApiUrl", {
+    value: apiGatewayRestApiUrl,
+  });
+
+  return {
+    api,
+    restApiId: api.restApiId,
+    apiGatewayRestApiUrl,
+  };
+}
+
+export function createApiLambdas(props: {
+  scope: Construct;
+  stage: string;
+  project: string;
+  isDev: boolean;
+  tables: DynamoDBTable[];
+  vpc: ec2.IVpc;
+  kafkaAuthorizedSubnets: ec2.ISubnet[];
+  brokerString: string;
+  launchDarklyServer?: string;
+  api: apigateway.RestApi;
+  userPoolId: string;
+  userPoolClientId: string;
+}) {
+  const {
+    scope,
+    stage,
+    project,
+    isDev,
+    vpc,
+    kafkaAuthorizedSubnets,
+    brokerString,
+    tables,
+    launchDarklyServer,
+    api,
+    userPoolId,
+    userPoolClientId,
+  } = props;
+
+  const service = "app-api";
+
+  const kafkaSecurityGroup = new ec2.SecurityGroup(
+    scope,
+    "KafkaSecurityGroup",
+    {
+      vpc,
+      description:
+        "Security Group for streaming functions. Egress all is set by default.",
+      allowAllOutbound: true,
+    }
+  );
+
   const environment: any = {
     STAGE: stage,
     ...Object.fromEntries(
@@ -120,6 +164,8 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     ...(!isDev
       ? { SES_CONFIGURATION_SET: `${project}-${stage}-email-configuration-set` }
       : {}),
+    COGNITO_USER_POOL_ID: userPoolId,
+    COGNITO_USER_POOL_CLIENT_ID: userPoolClientId,
   };
 
   const additionalPolicies = [
@@ -380,32 +426,4 @@ export function createApiComponents(props: CreateApiComponentsProps) {
     },
     tables: tables.filter((table) => table.node.id === "Reports"),
   });
-
-  if (!isLocalStack) {
-    const waf = new WafConstruct(
-      scope,
-      "ApiWafConstruct",
-      {
-        name: `${project}-${stage}-${service}`,
-        blockRequestBodyOver8KB: false,
-      },
-      "REGIONAL"
-    );
-
-    new wafv2.CfnWebACLAssociation(scope, "WebACLAssociation", {
-      resourceArn: api.deploymentStage.stageArn,
-      webAclArn: waf.webAcl.attrArn,
-    });
-  }
-
-  const apiGatewayRestApiUrl = api.url.slice(0, -1);
-
-  new CfnOutput(scope, "ApiUrl", {
-    value: apiGatewayRestApiUrl,
-  });
-
-  return {
-    restApiId: api.restApiId,
-    apiGatewayRestApiUrl,
-  };
 }

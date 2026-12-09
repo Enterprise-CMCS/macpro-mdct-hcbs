@@ -74,6 +74,8 @@ export interface APIGatewayProxyEvent {
   headers: Record<string, string | undefined>;
   pathParameters: Record<string, string | undefined> | null;
   queryStringParameters: Record<string, string | undefined> | null;
+  /* This context is very complex; we won't reproduce the full type here. */
+  requestContext?: any;
 }
 
 /**

@@ -1,37 +1,79 @@
 import { APIGatewayProxyEvent, isUserRole, User } from "../types/types";
-import jwt_decode from "jwt-decode";
-import { isStateAbbreviation } from "./constants";
 import { logger } from "../libs/debug-lib";
-
-export interface DecodedToken {
-  "custom:cms_roles"?: string;
-  "custom:cms_state"?: string;
-  sub?: string;
-  email?: string;
-  given_name?: string;
-  family_name?: string;
-}
+import { isStateAbbreviation } from "./constants";
+import { CognitoJwtVerifier } from "aws-jwt-verify";
+import { CognitoIdTokenPayload } from "aws-jwt-verify/jwt-model";
+import { SimpleJwksCache } from "aws-jwt-verify/jwk";
+import { SimpleFetcher } from "aws-jwt-verify/https";
 
 /**
  * Extract user information from the event's auth headers.
  *
  * Returns `undefined` if the headers are invalid.
  */
-export const authenticatedUser = (
+export const authenticatedUser = async (
   event: APIGatewayProxyEvent
-): User | undefined => {
-  const apiKey = event.headers?.["x-api-key"];
-  if (apiKey) {
-    const token = jwt_decode(apiKey) as DecodedToken;
-    if (token) {
-      logger.debug(`Requesting user has sub '${token.sub}'`);
-      return parseUserFromToken(token);
-    }
+): Promise<User | undefined> => {
+  const token = await verifyAndParseToken(event);
+  if (!token) {
+    return undefined;
   }
-  return undefined;
+
+  return parseUserFromToken(token);
 };
 
-export const parseUserFromToken = (token: DecodedToken) => {
+/** Verify the signature on the JWT */
+const verifyAndParseToken = async (event: APIGatewayProxyEvent) => {
+  const isLocalStack = event.requestContext?.accountId === "000000000000";
+  const callerSub =
+    event.requestContext?.identity?.cognitoAuthenticationProvider?.split(
+      ":CognitoSignIn:"
+    )[1] as string | undefined;
+  if (!isLocalStack && !callerSub) {
+    // We skip the sub check in localstack mode, but must run it in production.
+    logger.error("Missing required request context!");
+    return undefined;
+  }
+
+  const userPoolId = process.env.COGNITO_USER_POOL_ID!;
+  const clientId = process.env.COGNITO_USER_POOL_CLIENT_ID!;
+  if (!userPoolId || !clientId) {
+    logger.error("Missing required Cognito environment variables!");
+    return undefined;
+  }
+  const verifier = CognitoJwtVerifier.create(
+    { userPoolId, tokenUse: "id", clientId },
+    {
+      jwksCache: new SimpleJwksCache({
+        fetcher: new SimpleFetcher({
+          defaultRequestOptions: { responseTimeout: 1500 },
+        }),
+      }),
+    }
+  );
+
+  try {
+    const payload = await verifier.verify(event.headers?.["x-api-key"]!);
+
+    // TODO, is this check necessary? What kind of attack does it mitigate?
+    const expectedIssuer = `https://cognito-idp.us-east-1.amazonaws.com/${userPoolId}`;
+    if (payload.iss !== expectedIssuer) {
+      throw new Error("Unexpected issuer in auth token!");
+    }
+
+    // TODO, is this check necessary? What kind of attack does it mitigate?
+    if (callerSub && payload.sub !== callerSub) {
+      throw new Error("Unexpected sub in auth token!");
+    }
+
+    return payload;
+  } catch (error: any) {
+    logger.error(error.message);
+    return undefined;
+  }
+};
+
+export const parseUserFromToken = (token: CognitoIdTokenPayload) => {
   return {
     role: parseRoleFromToken(token),
     state: parseStateFromToken(token),
@@ -44,7 +86,7 @@ export const parseUserFromToken = (token: DecodedToken) => {
   };
 };
 
-const parseRoleFromToken = (token: DecodedToken) => {
+const parseRoleFromToken = (token: CognitoIdTokenPayload) => {
   if (!("custom:cms_roles" in token)) {
     throw new Error(`Token is missing key "custom:cms_roles"`);
   }
@@ -56,7 +98,7 @@ const parseRoleFromToken = (token: DecodedToken) => {
   return role;
 };
 
-const parseStateFromToken = (token: DecodedToken) => {
+const parseStateFromToken = (token: CognitoIdTokenPayload) => {
   if (!("custom:cms_state" in token)) {
     return undefined;
   }
@@ -67,8 +109,8 @@ const parseStateFromToken = (token: DecodedToken) => {
   return state;
 };
 
-const parseFullNameFromToken = (token: DecodedToken) => {
-  return [token["given_name"], token["family_name"]]
+const parseFullNameFromToken = (token: CognitoIdTokenPayload) => {
+  return [token.given_name, token.family_name]
     .filter((name) => !!name)
     .join(" ");
 };
