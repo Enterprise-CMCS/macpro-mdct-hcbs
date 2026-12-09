@@ -5,6 +5,7 @@ export const PageTemplate = ({
   type = "standard",
   children,
   sxOverride,
+  beforeContent,
 }: Props) => {
   return (
     <section>
@@ -14,7 +15,14 @@ export const PageTemplate = ({
           className={`contentFlex ${type}`}
           gap="spacer4"
         >
-          {children}
+          {beforeContent}
+          {type === "dashboard" ? (
+            <Flex sx={sx.dashboardContent} gap="spacer4">
+              {children}
+            </Flex>
+          ) : (
+            children
+          )}
         </Flex>
       </Box>
     </section>
@@ -22,9 +30,10 @@ export const PageTemplate = ({
 };
 
 interface Props {
-  type?: "standard" | "report";
+  type?: "standard" | "report" | "dashboard";
   children: React.ReactNode;
   sxOverride?: SystemStyleObject;
+  beforeContent?: React.ReactNode;
 }
 
 const sx = {
@@ -32,7 +41,7 @@ const sx = {
     "&.standard": {
       flexShrink: "0",
     },
-    "&.report": {
+    "&.report, &.dashboard": {
       height: "100%",
     },
   },
@@ -43,11 +52,22 @@ const sx = {
       marginY: "spacer7",
       marginX: "auto",
     },
+    "&.report, &.dashboard": {
+      height: "100%",
+    },
+    "&.dashboard": {
+      maxWidth: "appMax",
+      marginTop: "spacer4",
+      marginBottom: "spacer7",
+    },
     ".mobile &": {
       marginY: "spacer5",
     },
-    "&.report": {
-      height: "100%",
-    },
+  },
+  dashboardContent: {
+    flexDirection: "column",
+    width: "100%",
+    maxWidth: "55.25rem",
+    marginX: "auto",
   },
 };

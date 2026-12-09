@@ -33,4 +33,26 @@ describe("<PageTemplate />", () => {
 
     testA11y(reportPageComponent);
   });
+
+  describe("dashboard", () => {
+    it("should constrain dashboard contents without constraining the preceding content", () => {
+      const { getByText } = render(
+        <PageTemplate
+          type="dashboard"
+          beforeContent={<a href="/">Return home</a>}
+        >
+          <p>Dashboard Test Text</p>
+        </PageTemplate>
+      );
+
+      const content = getByText("Dashboard Test Text").parentElement;
+      expect(content).toHaveStyle({
+        width: "100%",
+        maxWidth: "55.25rem",
+        marginInlineStart: "auto",
+        marginInlineEnd: "auto",
+      });
+      expect(content).not.toContainElement(getByText("Return home"));
+    });
+  });
 });

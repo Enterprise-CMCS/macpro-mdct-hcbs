@@ -10,7 +10,7 @@ import {
 } from "utils/testing/setupTests";
 import { initAuthManager, useStore } from "utils";
 import { getReportsForState } from "utils/api/requestMethods/report";
-import { Report } from "types";
+import { BannerAreas, BannerShape, Report } from "types";
 import { useParams } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 
@@ -256,8 +256,44 @@ describe("DashboardPage", () => {
 
   describe("DashboardPage with Admin user", () => {
     beforeEach(() => {
-      useStore.setState({ user: mockAdminUser });
+      useStore.setState({ user: mockAdminUser, allBanners: [] });
       vi.mocked(useParams).mockReturnValue({ reportType: "QMS", state: "CO" });
+    });
+
+    it("should constrain the banner to the dashboard content width", async () => {
+      const mockBanner: BannerShape = {
+        key: "dashboard-banner",
+        title: "Dashboard announcement",
+        description: "Report dashboard information",
+        area: BannerAreas.QMS,
+        startDate: "2000-01-01",
+        endDate: "2999-12-31",
+        createdAt: "2000-01-01",
+        lastAltered: "2000-01-01",
+        lastAlteredBy: "Admin",
+      };
+      useStore.setState({ allBanners: [mockBanner] });
+
+      render(dashboardComponent);
+      await waitFor(() => {
+        expect(screen.getByText("Mock Report Name")).toBeInTheDocument();
+      });
+
+      const banner = screen.getByRole("alert");
+      const content = banner.parentElement;
+      expect(banner).toHaveTextContent(mockBanner.title);
+      expect(content).toContainElement(
+        screen.getByRole("heading", {
+          name: "Colorado Quality Measure Set Report",
+        })
+      );
+      expect(content).toContainElement(
+        screen.getByRole("button", { name: "Filter" })
+      );
+      expect(content).toContainElement(screen.getByText("Mock Report Name"));
+      expect(content).not.toContainElement(
+        screen.getByRole("link", { name: "Return home" })
+      );
     });
 
     it("should not render the Start Report button when user is read only", async () => {
