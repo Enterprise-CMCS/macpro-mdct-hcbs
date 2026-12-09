@@ -20,6 +20,7 @@ import { Choice } from "@cmsgov/design-system";
 import addIcon from "assets/icons/add/icon_add_blue.svg";
 import cancelIcon from "assets/icons/cancel/icon_cancel_primary.svg";
 import errorIcon from "assets/icons/status/icon_status_alert.svg";
+import warningIcon from "assets/icons/alert/icon_warning_brown.svg";
 import { ImaTableColumn, ImaTableRow } from "types";
 import { ErrorMessages } from "../../constants";
 
@@ -141,13 +142,21 @@ export const ImaTable = ({
                   ) : (
                     <Text fontSize="body_md">{row.description}</Text>
                   )}
-                  {!row.isUserCreated && row.isNonCompliant && errorMessage && (
-                    <HStack role="alert" spacing="0.25rem" alignItems="center">
-                      <Image src={errorIcon} alt="" boxSize="0.75rem" />
-                      <Text color="palette.error" fontSize="body_md">
-                        {errorMessage}
-                      </Text>
-                    </HStack>
+                  {!row.isUserCreated && (
+                    <Box role="status" aria-live="polite">
+                      {row.isNonCompliant && errorMessage && (
+                        <HStack
+                          spacing="0.25rem"
+                          alignItems="center"
+                          marginTop="0.25rem"
+                        >
+                          <Image src={warningIcon} alt="" boxSize="1rem" />
+                          <Text color="palette.warn_darkest" fontSize="body_md">
+                            {errorMessage}
+                          </Text>
+                        </HStack>
+                      )}
+                    </Box>
                   )}
                 </Td>
                 {answerColumns.map((column) => (

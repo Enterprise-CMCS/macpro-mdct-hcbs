@@ -299,16 +299,18 @@ describe("<ImaTable />", () => {
       />
     );
 
-    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(screen.getAllByText("Not compliant.")).toHaveLength(2);
   });
 
   it("should show an error message only on rows answered no", () => {
     render(imaTableComponent);
 
-    const alerts = screen.getAllByRole("alert");
-    expect(alerts).toHaveLength(1);
-    expect(alerts[0]).toHaveTextContent("Not compliant.");
-    expect(alerts[0].querySelector('img[alt=""]')).toBeInTheDocument();
+    const messages = screen.getAllByText("Not compliant.");
+    expect(messages).toHaveLength(1);
+    expect(messages[0].closest('[role="status"]')).toBeInTheDocument();
+    expect(
+      messages[0].parentElement?.querySelector('img[alt=""]')
+    ).toBeInTheDocument();
   });
   it("should not show an error for a user created row answered no", () => {
     render(
@@ -331,7 +333,9 @@ describe("<ImaTable />", () => {
   it("should render a custom error message when provided", () => {
     render(<ImaTable {...defaultProps} errorMessage="Custom error" />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Custom error");
+    expect(
+      screen.getByText("Custom error").closest('[role="status"]')
+    ).toBeInTheDocument();
   });
 
   it("should call onAddRow when the add button is clicked", async () => {
