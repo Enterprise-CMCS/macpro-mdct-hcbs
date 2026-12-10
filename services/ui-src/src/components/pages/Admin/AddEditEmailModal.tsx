@@ -23,6 +23,8 @@ import { isStateAbbr } from "types/other";
 import { NotificationAssignment } from "types/notification";
 import { isEmail } from "utils/validation/inputValidation";
 
+const stateAbbreviations = Object.keys(StateNames);
+
 type Props = {
   modalDisclosure: { isOpen: boolean; onClose: () => void };
   assignment?: NotificationAssignment;
@@ -33,6 +35,7 @@ const MultiSelect = ({
   label,
   options,
   values,
+  selectedCount = values.length,
   error,
   disabled,
   onChange,
@@ -40,6 +43,7 @@ const MultiSelect = ({
   label: string;
   options: { label: string; value: string }[];
   values: string[];
+  selectedCount?: number;
   error: string;
   disabled: boolean;
   onChange: (values: string[]) => void;
@@ -61,12 +65,12 @@ const MultiSelect = ({
               rightIcon={<HiChevronDown />}
               sx={sx.menuButton}
               isDisabled={disabled}
-              aria-label={`${label}, ${values.length} selected`}
+              aria-label={`${label}, ${selectedCount} selected`}
               aria-invalid={!!error}
               aria-describedby={error ? `${id}-error` : undefined}
             >
               <span>
-                {label} ({values.length})
+                {label} ({selectedCount})
               </span>
             </MenuButton>
             <MenuList
@@ -214,16 +218,29 @@ export const AddEditEmailModal = ({
               label,
             })),
           ]}
-          values={states}
+          values={
+            states.length === stateAbbreviations.length
+              ? [...states, "ALL"]
+              : states
+          }
+          selectedCount={states.length}
           error={errors.states}
           disabled={submitting}
           onChange={(selected) => {
-            setStates(
-              (selected.includes("ALL")
-                ? Object.keys(StateNames)
-                : selected
-              ).filter(isStateAbbr)
-            );
+            const selectedStates = selected.filter(isStateAbbr);
+            if (selected.includes("ALL")) {
+              setStates(
+                states.length === stateAbbreviations.length
+                  ? selectedStates
+                  : stateAbbreviations.filter(isStateAbbr)
+              );
+            } else {
+              setStates(
+                states.length === stateAbbreviations.length
+                  ? []
+                  : selectedStates
+              );
+            }
             setErrors((previous) => ({ ...previous, states: "" }));
           }}
         />
