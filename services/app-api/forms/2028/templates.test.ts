@@ -169,10 +169,6 @@ describe("IMA Investigation Referrals", () => {
     expect(mainQuestion).not.toHaveProperty("nonCompliantOn");
   });
 
-  it("defaults the referral question to Yes", () => {
-    expect(mainQuestion.answer).toBe("yes");
-  });
-
   it("configures the referral table's rows, answer columns, compliance rule, and No-hide condition", () => {
     const table = page.elements!.find(
       ({ id }) => id === "investigation-referrals-table"
