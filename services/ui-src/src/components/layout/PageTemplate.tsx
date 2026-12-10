@@ -30,7 +30,7 @@ export const PageTemplate = ({
 };
 
 interface Props {
-  type?: "standard" | "report" | "dashboard";
+  type?: "standard" | "dashboard";
   children: React.ReactNode;
   sxOverride?: SystemStyleObject;
   beforeContent?: React.ReactNode;
@@ -41,7 +41,7 @@ const sx = {
     "&.standard": {
       flexShrink: "0",
     },
-    "&.report, &.dashboard": {
+    "&.dashboard": {
       height: "100%",
     },
   },
@@ -52,10 +52,8 @@ const sx = {
       marginY: "spacer7",
       marginX: "auto",
     },
-    "&.report, &.dashboard": {
-      height: "100%",
-    },
     "&.dashboard": {
+      height: "100%",
       maxWidth: "appMax",
       marginTop: "spacer4",
       marginBottom: "spacer7",
