@@ -569,7 +569,6 @@ export const imaReportTemplate: ReportBase = {
           label:
             "Does the state refer critical incidents to another entity for investigation?",
           required: true,
-          answer: "yes",
           choices: [
             {
               label: "Yes",
