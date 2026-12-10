@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   Box,
   Button,
@@ -59,6 +59,7 @@ export const ImaTable = ({
   onAddRow,
   onDeleteRow,
 }: ImaTableProps) => {
+  const instanceId = useId();
   const answerColumns = columns.filter((column) => column.type === "answer");
   const showDeleteColumn =
     allowUserCreatedRows &&
@@ -99,6 +100,9 @@ export const ImaTable = ({
         <Tbody>
           {rows.map((row) => {
             const rowName = row.description || "new incident type";
+            const showWarning =
+              !row.isUserCreated && row.isNonCompliant && !!errorMessage;
+            const warningId = `${instanceId}-${row.id}-warning`;
             return (
               <Tr key={row.id}>
                 <Td>
@@ -144,14 +148,18 @@ export const ImaTable = ({
                   )}
                   {!row.isUserCreated && (
                     <Box role="status" aria-live="polite">
-                      {row.isNonCompliant && errorMessage && (
+                      {showWarning && (
                         <HStack
                           spacing="0.25rem"
                           alignItems="center"
                           marginTop="0.25rem"
                         >
                           <Image src={warningIcon} alt="" boxSize="1rem" />
-                          <Text color="palette.warn_darkest" fontSize="body_md">
+                          <Text
+                            id={warningId}
+                            color="palette.warn_darkest"
+                            fontSize="body_md"
+                          >
                             {errorMessage}
                           </Text>
                         </HStack>
@@ -171,6 +179,7 @@ export const ImaTable = ({
                       value={column.id}
                       label={column.label}
                       aria-label={`${column.label} for ${rowName}`}
+                      aria-describedby={showWarning ? warningId : undefined}
                       disabled={disabled}
                       checked={row.answer === column.id}
                       onChange={() => onAnswerChange(row.id, column.id)}
