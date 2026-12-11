@@ -11,6 +11,7 @@ import {
   Divider,
   HStack,
   Spinner,
+  TableContainer,
 } from "@chakra-ui/react";
 import { Table } from "components";
 import { NavigateFunction, useNavigate, useParams } from "react-router-dom";
@@ -62,87 +63,96 @@ export const getStatus = (report: LiteReport) => {
 
 export const HorizontalTable = (props: TableProps) => {
   return (
-    <Table content={props.tableContent}>
-      {props.reports.map((report, idx) => (
-        <Tr key={report.id}>
-          <Th
-            scope="row"
-            fontWeight={"bold"}
-            maxWidth={"14.25rem"}
-            fontSize="body_md"
-            padding="16px 16px 16px 0"
-          >
-            {report.name}
-          </Th>
-          <Td>{report.year}</Td>
-          <Td>
-            {!!report.lastEdited && formatMonthDayYear(report.lastEdited)}
-          </Td>
-          <Td>{report.lastEditedBy}</Td>
-          <Td>{getStatus(report)}</Td>
-          {props.showReportSubmissionsColumn && (
-            <Td width="3rem">{report.submissionCount ?? 0}</Td>
-          )}
-          <Td>
-            <Flex display="flex" gap="spacer2" wrap="wrap">
-              {props.showEditNameColumn && (
+    <TableContainer
+      overflowX="auto"
+      whiteSpace="normal"
+      tabIndex={0}
+      role="region"
+      aria-label={props.tableContent.caption}
+    >
+      <Table content={props.tableContent}>
+        {props.reports.map((report, idx) => (
+          <Tr key={report.id}>
+            <Th
+              scope="row"
+              fontWeight={"bold"}
+              maxWidth={"14.25rem"}
+              fontSize="body_md"
+              padding="16px 16px 16px 0"
+            >
+              {report.name}
+            </Th>
+            <Td>{report.year}</Td>
+            <Td>
+              {!!report.lastEdited && formatMonthDayYear(report.lastEdited)}
+            </Td>
+            <Td>{report.lastEditedBy}</Td>
+            <Td>{getStatus(report)}</Td>
+            {props.showReportSubmissionsColumn && (
+              <Td width="3rem">{report.submissionCount ?? 0}</Td>
+            )}
+            <Td>
+              <Flex display="flex" gap="spacer2" wrap="nowrap">
+                {props.showEditNameColumn && (
+                  <Button
+                    variant="link"
+                    onClick={() => props.openAddEditReportModal(report)}
+                    aria-label={`Edit name ${report.name}`}
+                  >
+                    Edit name
+                  </Button>
+                )}
                 <Button
-                  variant="link"
-                  onClick={() => props.openAddEditReportModal(report)}
-                  aria-label={`Edit name ${report.name}`}
+                  onClick={() => props.navigate(reportBasePath(report))}
+                  variant="outline"
+                  disabled={report.archived}
+                  aria-label={
+                    report.status !== ReportStatus.SUBMITTED
+                      ? `Edit ${report.name}`
+                      : `View ${report.name}`
+                  }
                 >
-                  Edit name
-                </Button>
-              )}
-              <Button
-                onClick={() => props.navigate(reportBasePath(report))}
-                variant="outline"
-                disabled={report.archived}
-                aria-label={
+                  {props.userIsEndUser &&
                   report.status !== ReportStatus.SUBMITTED
-                    ? `Edit ${report.name}`
-                    : `View ${report.name}`
-                }
-              >
-                {props.userIsEndUser && report.status !== ReportStatus.SUBMITTED
-                  ? "Edit"
-                  : "View"}
-              </Button>
-              {props.showReportActions && (
-                <>
-                  <Button
-                    variant="link"
-                    fontSize="body_sm"
-                    onClick={async () => await props.toggleRelease(idx)}
-                    disabled={
-                      report.status !== ReportStatus.SUBMITTED ||
-                      report.archived ||
-                      props.unlocking === idx
-                    }
-                  >
-                    {props.unlocking === idx && (
-                      <Spinner size="sm" marginRight="spacer_half" />
-                    )}
-                    Unlock
-                  </Button>
-                  <Button
-                    variant="link"
-                    fontSize="body_sm"
-                    onClick={async () => await props.toggleArchived(idx)}
-                    disabled={props.archiving === idx}
-                  >
-                    {props.archiving === idx && (
-                      <Spinner size="sm" marginRight="spacer_half" />
-                    )}
-                    {report.archived ? "Unarchive" : "Archive"}
-                  </Button>
-                </>
-              )}
-            </Flex>
-          </Td>
-        </Tr>
-      ))}
-    </Table>
+                    ? "Edit"
+                    : "View"}
+                </Button>
+                {props.showReportActions && (
+                  <>
+                    <Button
+                      variant="link"
+                      fontSize="body_sm"
+                      onClick={async () => await props.toggleRelease(idx)}
+                      disabled={
+                        report.status !== ReportStatus.SUBMITTED ||
+                        report.archived ||
+                        props.unlocking === idx
+                      }
+                    >
+                      {props.unlocking === idx && (
+                        <Spinner size="sm" marginRight="spacer_half" />
+                      )}
+                      Unlock
+                    </Button>
+                    <Button
+                      variant="link"
+                      fontSize="body_sm"
+                      onClick={async () => await props.toggleArchived(idx)}
+                      disabled={props.archiving === idx}
+                    >
+                      {props.archiving === idx && (
+                        <Spinner size="sm" marginRight="spacer_half" />
+                      )}
+                      {report.archived ? "Unarchive" : "Archive"}
+                    </Button>
+                  </>
+                )}
+              </Flex>
+            </Td>
+          </Tr>
+        ))}
+      </Table>
+    </TableContainer>
   );
 };
 

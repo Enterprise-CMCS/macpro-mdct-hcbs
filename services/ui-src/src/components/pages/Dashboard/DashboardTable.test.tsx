@@ -139,6 +139,37 @@ describe("Dashboard table", () => {
     expect(mockOpenAddEditReportModal).toHaveBeenCalled();
   });
 
+  it("should keep archived report actions on one line", () => {
+    render(
+      <RouterWrappedComponent>
+        <HorizontalTable {...mockAdminTableProps} />
+      </RouterWrappedComponent>
+    );
+
+    const archivedRow = screen.getByRole("row", { name: /report 3/ });
+    const unarchiveButton = within(archivedRow).getByRole("button", {
+      name: "Unarchive",
+    });
+
+    expect(unarchiveButton.parentElement).toHaveStyle({ flexWrap: "nowrap" });
+  });
+
+  it("should provide a keyboard-accessible horizontal scroll area for the table", () => {
+    render(
+      <RouterWrappedComponent>
+        <HorizontalTable {...mockAdminTableProps} />
+      </RouterWrappedComponent>
+    );
+
+    const scrollArea = screen.getByRole("region", {
+      name: mockAdminTableProps.tableContent.caption,
+    });
+
+    expect(scrollArea).toHaveStyle({ overflowX: "auto" });
+    expect(scrollArea).toHaveAttribute("tabindex", "0");
+    expect(scrollArea).toContainElement(screen.getByRole("table"));
+  });
+
   it("should call toggleArchived when Archive button is clicked in DashboardTable", async () => {
     const mockToggleArchived = vi.fn();
     renderVerticalTableWithAdminControls({
