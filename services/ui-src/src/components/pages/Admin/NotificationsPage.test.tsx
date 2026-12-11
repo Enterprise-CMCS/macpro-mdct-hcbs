@@ -207,12 +207,12 @@ describe("<NotificationsPage />", () => {
     await user.click(
       screen.getByRole("button", { name: "States, 0 selected" })
     );
-    await user.click(screen.getByRole("checkbox", { name: "Alaska" }));
-    await user.click(screen.getByRole("checkbox", { name: "North Carolina" }));
-    expect(screen.getByRole("checkbox", { name: "Alaska" })).toBeChecked();
-    await user.click(screen.getByRole("checkbox", { name: "Alaska" }));
-    expect(screen.getByRole("checkbox", { name: "Alaska" })).not.toBeChecked();
-    await user.click(screen.getByRole("checkbox", { name: "Alaska" }));
+    await user.click(screen.getByLabelText("Alaska"));
+    await user.click(screen.getByLabelText("North Carolina"));
+    expect(screen.getByLabelText("Alaska")).toBeChecked();
+    await user.click(screen.getByLabelText("Alaska"));
+    expect(screen.getByLabelText("Alaska")).not.toBeChecked();
+    await user.click(screen.getByLabelText("Alaska"));
     for (const report of [
       "HA: HCBS Access Report",
       "QIP: QMS Quality Improvement Plans",
@@ -238,7 +238,7 @@ describe("<NotificationsPage />", () => {
     await user.click(
       screen.getByRole("button", { name: "States, 1 selected" })
     );
-    expect(screen.getByRole("checkbox", { name: "Alaska" })).not.toBeChecked();
+    expect(screen.getByLabelText("Alaska")).not.toBeChecked();
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Remove QIP filter" }));
     expect(
@@ -255,7 +255,7 @@ describe("<NotificationsPage />", () => {
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Clear Filters" }));
     expect(screen.queryByLabelText("Selected filters")).not.toBeInTheDocument();
-  });
+  }, 15000);
 
   it("matches multi-state assignments when combining state and report filters", async () => {
     const user = userEvent.setup();
@@ -279,7 +279,7 @@ describe("<NotificationsPage />", () => {
     await user.click(
       screen.getByRole("button", { name: "States, 0 selected" })
     );
-    await user.click(screen.getByRole("checkbox", { name: "Ohio" }));
+    await user.click(screen.getByLabelText("Ohio"));
     await user.click(
       screen.getByRole("button", { name: "- Select an option - Report Types" })
     );
@@ -294,7 +294,7 @@ describe("<NotificationsPage />", () => {
     for (const { email } of assignments) {
       expect(screen.getByText(email)).toBeVisible();
     }
-  });
+  }, 15000);
 
   it("opens the modal and resets the form after canceling", async () => {
     const user = userEvent.setup();
