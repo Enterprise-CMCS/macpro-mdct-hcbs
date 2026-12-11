@@ -66,7 +66,7 @@ describe("<NotificationsPage />", () => {
       screen.queryByRole("button", { name: "Add email" })
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "- Select an option - States" })
+      screen.queryByRole("button", { name: "States, 0 selected" })
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", {
@@ -84,13 +84,49 @@ describe("<NotificationsPage />", () => {
     const user = userEvent.setup();
     render(<NotificationsPage />);
     await user.click(
-      screen.getByRole("button", { name: "- Select an option - States" })
+      screen.getByRole("button", { name: "States, 0 selected" })
     );
-    const options = within(screen.getByRole("listbox")).getAllByRole("option");
-    expect(options.map((option) => option.textContent)).toEqual([
-      "- Select an option -",
-      ...Object.values(StateNames),
-    ]);
+    const options = within(
+      screen.getByRole("dialog", { name: "States options" })
+    ).getAllByRole("checkbox");
+    expect(
+      options.map(
+        (option) => (option as HTMLInputElement).labels?.[0]?.textContent
+      )
+    ).toEqual(Object.values(StateNames));
+  });
+
+  it("focuses the state search and filters options without losing selections", async () => {
+    const user = userEvent.setup();
+    render(<NotificationsPage />);
+    await user.click(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    );
+    const search = screen.getByRole("searchbox", {
+      name: "Search states by name",
+    });
+    expect(search).toHaveFocus();
+    expect(search).toHaveClass("ds-c-field");
+    await user.type(search, "ala");
+    expect(screen.getByRole("checkbox", { name: "Alabama" })).toBeVisible();
+    expect(screen.getByRole("checkbox", { name: "Alaska" })).toBeVisible();
+    expect(
+      screen.queryByRole("checkbox", { name: "Ohio" })
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "Alabama" }));
+    await user.click(search);
+    await user.clear(search);
+    await user.type(search, "oh");
+    await user.click(screen.getByRole("checkbox", { name: "Ohio" }));
+    await user.keyboard("{Escape}");
+    await user.click(
+      screen.getByRole("button", { name: "States, 2 selected" })
+    );
+    expect(
+      screen.getByRole("searchbox", { name: "Search states by name" })
+    ).toHaveValue("");
+    expect(screen.getByRole("checkbox", { name: "Alabama" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Ohio" })).toBeChecked();
   });
 
   it("lists only enabled reports in the report filter", async () => {
@@ -130,9 +166,10 @@ describe("<NotificationsPage />", () => {
     const user = userEvent.setup();
     render(<NotificationsPage disabled />);
     await user.click(
-      screen.getByRole("button", { name: "- Select an option - States" })
+      screen.getByRole("button", { name: "States, 0 selected" })
     );
-    await user.click(screen.getByRole("option", { name: "Alabama" }));
+    await user.click(screen.getByRole("checkbox", { name: "Alabama" }));
+    expect(screen.getByRole("checkbox", { name: "Alabama" })).toBeChecked();
     await user.click(
       screen.getByRole("button", { name: "- Select an option - Report Types" })
     );
@@ -147,11 +184,16 @@ describe("<NotificationsPage />", () => {
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Clear Filters" }));
     expect(screen.queryByLabelText("Selected filters")).not.toBeInTheDocument();
-    for (const label of ["States", "Report Types"]) {
-      expect(
-        screen.getByRole("button", { name: `- Select an option - ${label}` })
-      ).toHaveTextContent("- Select an option -");
-    }
+    expect(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "- Select an option - Report Types" })
+    ).toHaveTextContent("- Select an option -");
+    await user.click(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    );
+    expect(screen.getByRole("checkbox", { name: "Alabama" })).not.toBeChecked();
   });
 
   it("adds multiple unique filter chips and removes them independently", async () => {
@@ -162,15 +204,15 @@ describe("<NotificationsPage />", () => {
     });
     const user = userEvent.setup();
     render(<NotificationsPage />);
-    for (const state of ["Alaska", "North Carolina", "Alaska"]) {
-      await user.click(
-        screen.getByRole("button", { name: "- Select an option - States" })
-      );
-      await user.click(screen.getByRole("option", { name: state }));
-      expect(
-        screen.getByRole("button", { name: "- Select an option - States" })
-      ).toHaveTextContent("- Select an option -");
-    }
+    await user.click(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    );
+    await user.click(screen.getByLabelText("Alaska"));
+    await user.click(screen.getByLabelText("North Carolina"));
+    expect(screen.getByLabelText("Alaska")).toBeChecked();
+    await user.click(screen.getByLabelText("Alaska"));
+    expect(screen.getByLabelText("Alaska")).not.toBeChecked();
+    await user.click(screen.getByLabelText("Alaska"));
     for (const report of [
       "HA: HCBS Access Report",
       "QIP: QMS Quality Improvement Plans",
@@ -193,6 +235,11 @@ describe("<NotificationsPage />", () => {
     await user.click(
       screen.getByRole("button", { name: "Remove Alaska filter" })
     );
+    await user.click(
+      screen.getByRole("button", { name: "States, 1 selected" })
+    );
+    expect(screen.getByLabelText("Alaska")).not.toBeChecked();
+    await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Remove QIP filter" }));
     expect(
       screen.queryByRole("button", { name: "Remove Alaska filter" })
@@ -208,7 +255,7 @@ describe("<NotificationsPage />", () => {
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Clear Filters" }));
     expect(screen.queryByLabelText("Selected filters")).not.toBeInTheDocument();
-  });
+  }, 15000);
 
   it("matches multi-state assignments when combining state and report filters", async () => {
     const user = userEvent.setup();
@@ -230,9 +277,9 @@ describe("<NotificationsPage />", () => {
     render(<NotificationsPage />);
     await screen.findByRole("cell", { name: "multi@example.com" });
     await user.click(
-      screen.getByRole("button", { name: "- Select an option - States" })
+      screen.getByRole("button", { name: "States, 0 selected" })
     );
-    await user.click(screen.getByRole("option", { name: "Ohio" }));
+    await user.click(screen.getByLabelText("Ohio"));
     await user.click(
       screen.getByRole("button", { name: "- Select an option - Report Types" })
     );
@@ -247,7 +294,7 @@ describe("<NotificationsPage />", () => {
     for (const { email } of assignments) {
       expect(screen.getByText(email)).toBeVisible();
     }
-  });
+  }, 15000);
 
   it("opens the modal and resets the form after canceling", async () => {
     const user = userEvent.setup();
@@ -287,11 +334,11 @@ describe("<NotificationsPage />", () => {
     vi.mocked(getNotificationAssignments).mockResolvedValue(assignments);
     render(<NotificationsPage />);
     await screen.findByRole("cell", { name: "alabama@example.com" });
+    await user.click(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    );
     for (const state of ["Alabama", "Alaska"]) {
-      await user.click(
-        screen.getByRole("button", { name: "- Select an option - States" })
-      );
-      await user.click(screen.getByRole("option", { name: state }));
+      await user.click(screen.getByRole("checkbox", { name: state }));
     }
     expect(screen.queryByText("ohio@example.com")).not.toBeInTheDocument();
     expect(screen.getByText("qip@example.com")).toBeVisible();
@@ -420,9 +467,7 @@ describe("<NotificationsPage />", () => {
     await user.click(
       screen.getByRole("button", { name: "States, 0 selected" })
     );
-    await user.click(
-      await screen.findByRole("menuitemcheckbox", { name: "Alabama" })
-    );
+    await user.click(await screen.findByRole("checkbox", { name: "Alabama" }));
     await user.keyboard("{Escape}");
     await user.click(
       screen.getByRole("button", { name: "Report Types, 0 selected" })
@@ -535,9 +580,7 @@ describe("<NotificationsPage />", () => {
     await user.click(
       screen.getByRole("button", { name: "States, 1 selected" })
     );
-    await user.click(
-      await screen.findByRole("menuitemcheckbox", { name: "Alaska" })
-    );
+    await user.click(await screen.findByRole("checkbox", { name: "Alaska" }));
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(

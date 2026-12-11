@@ -18,10 +18,11 @@ import { Dropdown as CmsdsDropdown } from "@cmsgov/design-system";
 import { AccordionItem, PageTemplate } from "components";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { AddEditEmailModal } from "./AddEditEmailModal";
+import { StateMultiSelect } from "./StateMultiSelect";
 import { NotificationAssignmentsTable } from "./NotificationAssignmentsTable";
 import { NotificationAssignment } from "types/notification";
 import { getReportName, isReportType, ReportType } from "types/report";
-import { isStateAbbr, StateAbbr } from "types/other";
+import { StateAbbr } from "types/other";
 import { reportOptions } from "components/forms/AdminDashSelector";
 import { StateNames } from "../../../constants";
 import {
@@ -176,26 +177,9 @@ export const NotificationsPage = ({
             </Flex>
             <Flex sx={sx.filters}>
               <Box sx={sx.filterField}>
-                <CmsdsDropdown
-                  name="notification-state-filter"
-                  label="States"
-                  value=""
-                  options={[
-                    { label: "- Select an option -", value: "" },
-                    ...Object.entries(StateNames).map(([value, label]) => ({
-                      value,
-                      label,
-                    })),
-                  ]}
-                  onChange={({ target: { value } }) => {
-                    if (isStateAbbr(value)) {
-                      setSelectedStates((previous) =>
-                        previous.includes(value)
-                          ? previous
-                          : [...previous, value]
-                      );
-                    }
-                  }}
+                <StateMultiSelect
+                  values={selectedStates}
+                  onChange={setSelectedStates}
                 />
               </Box>
               <Box sx={sx.filterField}>

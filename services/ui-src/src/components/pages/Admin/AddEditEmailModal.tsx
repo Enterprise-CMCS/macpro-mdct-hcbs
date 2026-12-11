@@ -17,9 +17,9 @@ import { InlineError, TextField } from "@cmsgov/design-system";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { Modal } from "components";
 import { reportOptions } from "components/forms/AdminDashSelector";
-import { ErrorMessages, StateNames } from "../../../constants";
+import { ErrorMessages } from "../../../constants";
 import { getReportName, ReportType } from "types/report";
-import { isStateAbbr } from "types/other";
+import { StateMultiSelect } from "./StateMultiSelect";
 import { NotificationAssignment } from "types/notification";
 import { isEmail } from "utils/validation/inputValidation";
 
@@ -205,25 +205,13 @@ export const AddEditEmailModal = ({
             setErrors((previous) => ({ ...previous, email: "" }));
           }}
         />
-        <MultiSelect
-          label="States"
-          options={[
-            { value: "ALL", label: "All" },
-            ...Object.entries(StateNames).map(([value, label]) => ({
-              value,
-              label,
-            })),
-          ]}
+        <StateMultiSelect
+          selectAll
           values={states}
           error={errors.states}
           disabled={submitting}
           onChange={(selected) => {
-            setStates(
-              (selected.includes("ALL")
-                ? Object.keys(StateNames)
-                : selected
-              ).filter(isStateAbbr)
-            );
+            setStates(selected);
             setErrors((previous) => ({ ...previous, states: "" }));
           }}
         />
