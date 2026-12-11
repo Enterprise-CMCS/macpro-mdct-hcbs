@@ -8,7 +8,6 @@ import {
   Thead,
   Tr,
   Text,
-  Link,
   Image,
   Modal,
   ModalContent,
@@ -163,7 +162,7 @@ export const EligibilityTableElement = (
         </Td>
         <Td>
           <Button
-            as={Link}
+            type="button"
             variant={"outline"}
             aria-label={`${disabled ? "View" : "Edit"} ${eligibility.title}`}
             onClick={() => {
@@ -191,7 +190,7 @@ export const EligibilityTableElement = (
 
   return (
     <Fragment>
-      <Table variant="measure">
+      <Table variant="measure" sx={sx.table}>
         <TableCaption>
           <VisuallyHidden>{caption}</VisuallyHidden>
         </TableCaption>
@@ -360,6 +359,11 @@ export const EligibilityTableElementExport = (
 };
 
 const sx = {
+  table: {
+    "tr th, tr td": {
+      borderColor: "palette.gray_light",
+    },
+  },
   children: {
     padding: "0 22px",
     border: "4px #0071BC solid",
