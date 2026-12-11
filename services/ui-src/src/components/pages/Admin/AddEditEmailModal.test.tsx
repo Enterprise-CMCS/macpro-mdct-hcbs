@@ -23,7 +23,11 @@ const modal = (
 
 const selectOptions = async (label: string, options: string[]) => {
   await userEvent.click(screen.getByRole("button", { name: label }));
-  const menu = within(await screen.findByRole("menu"));
+  const menu = within(
+    label.startsWith("States")
+      ? await screen.findByRole("dialog", { name: "States options" })
+      : await screen.findByRole("menu")
+  );
   for (const name of options) {
     await userEvent.click(menu.getByText(name));
   }
@@ -86,10 +90,14 @@ describe("<AddEditEmailModal />", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "States, 0 selected" })
     );
-    expect(await getVisibleMenuOptions()).toEqual([
-      "All",
-      ...Object.values(StateNames),
-    ]);
+    const stateOptions = within(
+      screen.getByRole("dialog", { name: "States options" })
+    ).getAllByRole("checkbox");
+    expect(
+      stateOptions.map(
+        (option) => (option as HTMLInputElement).labels?.[0]?.textContent
+      )
+    ).toEqual(["All", ...Object.values(StateNames)]);
     await userEvent.keyboard("{Escape}");
     await userEvent.click(
       screen.getByRole("button", { name: "Report Types, 0 selected" })
@@ -162,6 +170,13 @@ describe("<AddEditEmailModal />", () => {
         name: `States, ${Object.keys(StateNames).length} selected`,
       })
     ).toBeVisible();
+    await selectOptions(`States, ${Object.keys(StateNames).length} selected`, [
+      "All",
+    ]);
+    expect(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    ).toBeVisible();
+    await selectOptions("States, 0 selected", ["All"]);
     await selectOptions("Report Types, 0 selected", [
       `${ReportType.HA}: ${getReportName(ReportType.HA)}`,
     ]);
@@ -294,18 +309,44 @@ describe("<AddEditEmailModal />", () => {
 
   testA11y(modal);
 
-  it("keeps the short scrollable options list in the form layout", async () => {
+  it("overlays the scrollable state options", async () => {
     render(modal);
     await userEvent.click(
       screen.getByRole("button", { name: "States, 0 selected" })
     );
-    const menu = await screen.findByRole("menu");
-    expect(menu).toHaveStyle({ maxHeight: "8rem", overflowY: "auto" });
-    expect(menu.parentElement).toHaveStyle({
-      display: "contents",
-    });
+    const menu = await screen.findByRole("dialog", { name: "States options" });
+    expect(menu).toHaveStyle({ maxHeight: "320px", overflowY: "auto" });
+    expect(menu.parentElement).toHaveStyle({ position: "absolute" });
     await userEvent.keyboard("{Escape}");
-    expect(menu.parentElement).toHaveStyle({ display: "none" });
+    expect(menu.parentElement).not.toBeVisible();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("searches states in the modal and closes the dropdown with Escape", async () => {
+    render(modal);
+    await userEvent.click(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    );
+    const search = screen.getByRole("searchbox", {
+      name: "Search states by name",
+    });
+    expect(search).toHaveFocus();
+    await userEvent.type(search, "oh");
+    expect(screen.getByRole("checkbox", { name: "Ohio" })).toBeVisible();
+    expect(
+      screen.queryByRole("checkbox", { name: "Alabama" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("checkbox", { name: "All" })
+    ).not.toBeInTheDocument();
+    await userEvent.keyboard("{Enter}");
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(search).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    expect(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    ).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   const assignment: NotificationAssignment = {
