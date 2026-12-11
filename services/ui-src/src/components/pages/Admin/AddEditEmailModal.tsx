@@ -227,20 +227,17 @@ export const AddEditEmailModal = ({
           error={errors.states}
           disabled={submitting}
           onChange={(selected) => {
-            const selectedStates = selected.filter(isStateAbbr);
-            if (selected.includes("ALL")) {
-              setStates(
-                states.length === stateAbbreviations.length
+            setStates((prevStates) => {
+              const selectedStates = selected.filter(isStateAbbr);
+              const allSelected =
+                prevStates.length === stateAbbreviations.length;
+              if (selected.includes("ALL")) {
+                return allSelected
                   ? selectedStates
-                  : stateAbbreviations.filter(isStateAbbr)
-              );
-            } else {
-              setStates(
-                states.length === stateAbbreviations.length
-                  ? []
-                  : selectedStates
-              );
-            }
+                  : stateAbbreviations.filter(isStateAbbr);
+              }
+              return allSelected ? [] : selectedStates;
+            });
             setErrors((previous) => ({ ...previous, states: "" }));
           }}
         />
