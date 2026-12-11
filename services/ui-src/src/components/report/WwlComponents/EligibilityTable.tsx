@@ -190,13 +190,13 @@ export const EligibilityTableElement = (
 
   return (
     <Fragment>
-      <Table variant="measure" sx={sx.table}>
+      <Table variant="measure">
         <TableCaption>
           <VisuallyHidden>{caption}</VisuallyHidden>
         </TableCaption>
         <Thead>
           <Tr>
-            <Th>Other Eligibility</Th>
+            <Th colSpan={3}>Other Eligibility</Th>
           </Tr>
         </Thead>
         <Tbody>{rows}</Tbody>
@@ -359,11 +359,6 @@ export const EligibilityTableElementExport = (
 };
 
 const sx = {
-  table: {
-    "tr th, tr td": {
-      borderColor: "palette.gray_light",
-    },
-  },
   children: {
     padding: "0 22px",
     border: "4px #0071BC solid",
