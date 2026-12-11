@@ -387,6 +387,7 @@ const imaTableTemplateSchema = object().shape({
     )
     .notRequired(),
   complianceRule: string().oneOf(Object.values(ComplianceRules)).required(),
+  hideCondition: hideConditionSchema,
 });
 
 const eligibilityTableSchema = object().shape({

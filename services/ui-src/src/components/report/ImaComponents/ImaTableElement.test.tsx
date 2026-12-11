@@ -3,8 +3,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { ComplianceRules, ElementType, ImaTableTemplate } from "types";
+import { useElementIsHidden } from "utils/state/hooks/useElementIsHidden";
 import { testA11y } from "utils/testing/commonTests";
 import { ImaTableElement } from "./ImaTableElement";
+
+vi.mock("utils/state/hooks/useElementIsHidden", () => ({
+  useElementIsHidden: vi.fn(() => false),
+}));
 
 const template: ImaTableTemplate = {
   id: "incident-definitions",
@@ -188,6 +193,50 @@ describe("<ImaTableElement />", () => {
       screen.getByRole("button", { name: "Delete new incident type" })
     );
     expect(screen.queryByRole("columnheader", { name: "Delete" })).toBeNull();
+  });
+
+  it("renders nothing when its hide condition is met", () => {
+    const hideCondition = {
+      controllerElementId: "investigation-referrals-question",
+      answer: "no",
+    };
+    vi.mocked(useElementIsHidden).mockReturnValue(true);
+    render(
+      <ImaTableElement
+        element={{ ...template, hideCondition }}
+        updateElement={updateSpy}
+      />
+    );
+    expect(useElementIsHidden).toHaveBeenCalledWith(hideCondition);
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("clears saved answers while hidden and restores template rows when shown", () => {
+    const hideCondition = {
+      controllerElementId: "investigation-referrals-question",
+      answer: "no",
+    };
+    const initialTemplate = {
+      ...template,
+      hideCondition,
+      answer: [{ id: "saved", description: "Saved incident", answer: "no" }],
+    };
+    vi.mocked(useElementIsHidden).mockReturnValue(true);
+    const { rerender } = render(
+      <ImaTableElementWrapper initialTemplate={initialTemplate} />
+    );
+
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(updateSpy).toHaveBeenLastCalledWith({ answer: undefined });
+
+    vi.mocked(useElementIsHidden).mockReturnValue(false);
+    rerender(<ImaTableElementWrapper initialTemplate={initialTemplate} />);
+
+    expect(screen.getByText("Abuse")).toBeVisible();
+    expect(screen.queryByText("Saved incident")).toBeNull();
+    expect(
+      screen.getByRole("radio", { name: "Yes for Neglect" })
+    ).toBeChecked();
   });
 
   testA11y(<ImaTableElementWrapper />);
