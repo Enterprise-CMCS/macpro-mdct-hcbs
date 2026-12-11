@@ -299,16 +299,25 @@ describe("<ImaTable />", () => {
       />
     );
 
-    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(screen.getAllByText("Not compliant.")).toHaveLength(2);
+    for (const name of ["B", "C"]) {
+      const radio = screen.getByRole("radio", { name: `Yes for ${name}` });
+      const warning = within(radio.closest("tr")!).getByText("Not compliant.");
+      expect(radio.getAttribute("aria-describedby")?.split(" ")).toContain(
+        warning.id
+      );
+    }
   });
 
   it("should show an error message only on rows answered no", () => {
     render(imaTableComponent);
 
-    const alerts = screen.getAllByRole("alert");
-    expect(alerts).toHaveLength(1);
-    expect(alerts[0]).toHaveTextContent("Not compliant.");
-    expect(alerts[0].querySelector('img[alt=""]')).toBeInTheDocument();
+    const messages = screen.getAllByText("Not compliant.");
+    expect(messages).toHaveLength(1);
+    expect(messages[0].closest('[role="status"]')).toBeInTheDocument();
+    expect(
+      messages[0].parentElement?.querySelector('img[alt=""]')
+    ).toBeInTheDocument();
   });
   it("should not show an error for a user created row answered no", () => {
     render(
@@ -331,7 +340,73 @@ describe("<ImaTable />", () => {
   it("should render a custom error message when provided", () => {
     render(<ImaTable {...defaultProps} errorMessage="Custom error" />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Custom error");
+    expect(
+      screen.getByText("Custom error").closest('[role="status"]')
+    ).toBeInTheDocument();
+  });
+
+  it("describes non-compliant radios with the warning only while it is shown", () => {
+    const { rerender } = render(imaTableComponent);
+
+    for (const answer of ["Yes", "No"]) {
+      const radio = screen.getByRole("radio", {
+        name: `${answer} for Exploitation`,
+      });
+      expect(radio).toHaveAccessibleDescription(/^\s*Not compliant\.\s*$/);
+    }
+    expect(
+      screen.getByRole("radio", { name: "Yes for Neglect" })
+    ).not.toHaveAccessibleDescription(/Not compliant/);
+
+    rerender(
+      <ImaTable
+        {...defaultProps}
+        rows={rows.map((row) => ({ ...row, isNonCompliant: false }))}
+      />
+    );
+    expect(
+      screen.getByRole("radio", { name: "No for Exploitation" })
+    ).not.toHaveAccessibleDescription(/Not compliant/);
+    expect(screen.queryByText("Not compliant.")).not.toBeInTheDocument();
+
+    rerender(<ImaTable {...defaultProps} errorMessage={undefined} />);
+    expect(
+      screen.getByRole("radio", { name: "No for Exploitation" })
+    ).not.toHaveAccessibleDescription(/Not compliant/);
+
+    rerender(
+      <ImaTable
+        {...defaultProps}
+        rows={[{ ...rows[2], isUserCreated: true }]}
+      />
+    );
+    expect(
+      screen.getByRole("radio", { name: "No for Exploitation" })
+    ).not.toHaveAccessibleDescription(/Not compliant/);
+  });
+
+  it("associates warnings with the correct table when row IDs are reused", () => {
+    render(
+      <>
+        <div data-testid="first-table">
+          <ImaTable {...defaultProps} errorMessage="First warning." />
+        </div>
+        <div data-testid="second-table">
+          <ImaTable {...defaultProps} errorMessage="Second warning." />
+        </div>
+      </>
+    );
+
+    const firstRadio = within(screen.getByTestId("first-table")).getByRole(
+      "radio",
+      { name: "No for Exploitation" }
+    );
+    const secondRadio = within(screen.getByTestId("second-table")).getByRole(
+      "radio",
+      { name: "No for Exploitation" }
+    );
+    expect(firstRadio).toHaveAccessibleDescription(/^\s*First warning\.\s*$/);
+    expect(secondRadio).toHaveAccessibleDescription(/^\s*Second warning\.\s*$/);
   });
 
   it("should call onAddRow when the add button is clicked", async () => {
