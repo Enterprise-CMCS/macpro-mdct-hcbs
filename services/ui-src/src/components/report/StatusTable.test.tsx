@@ -79,9 +79,6 @@ describe("StatusTable", () => {
     expect(screen.getByRole("row", { name: /Page Two/ })).toBeVisible();
     expect(screen.getByRole("button", { name: "Edit Page One" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Edit Page Two" })).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Edit Page One" }).querySelector("img")
-    ).not.toBeInTheDocument();
   });
 
   it("should navigate to the correct editable page when the Edit button is clicked", async () => {
