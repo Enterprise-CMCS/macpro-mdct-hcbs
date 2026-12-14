@@ -48,6 +48,7 @@ export const submittedTemplate = (report: Report) => {
 Update summary
 
 - Report: ${report.type}
+- State/Territory: ${report.state}
 - Report name: ${report.name}
 - New status: Submitted
 - Date of change: ${formatDate(report.submitted)}
@@ -70,6 +71,7 @@ The HCBS Team`,
 <p>Update summary</p>
 <ul>
   <li>Report: ${report.type}</li>
+  <li>State/Territory: ${report.state}</li>
   <li>Report name: ${name}</li>
   <li>New status: Submitted</li>
   <li>Date of change: ${formatDate(report.submitted)}</li>
@@ -102,6 +104,7 @@ export const inRevisionTemplate = (report: Report) => {
 Update summary
 
 - Report: ${report.type}
+- State/Territory: ${report.state}
 - Report name: ${report.name}
 - New status: In Revision
 - Date of change: ${formatDate(undefined)}
@@ -124,6 +127,7 @@ The HCBS Team`,
 <p>Update summary</p>
 <ul>
   <li>Report: ${report.type}</li>
+  <li>State/Territory: ${report.state}</li>
   <li>Report name: ${name}</li>
   <li>New status: In Revision</li>
   <li>Date of change: ${formatDate(undefined)}</li>

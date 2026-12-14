@@ -1,8 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Button, ModalFooter, Text } from "@chakra-ui/react";
+import {
+  Button,
+  ChakraProvider,
+  Modal as ChakraModal,
+  ModalContent,
+  ModalFooter,
+  Text,
+} from "@chakra-ui/react";
 import { Modal } from "components";
+import theme from "styles/theme";
 import { testA11y } from "utils/testing/commonTests";
 
 const mockCloseHandler = vi.fn();
@@ -38,6 +46,28 @@ describe("Modal", () => {
     expect(screen.getByText(content.heading)).toBeTruthy();
     expect(screen.getByText(content.body)).toBeTruthy();
     expect(screen.getByRole("button", { name: /Close/ })).toBeInTheDocument();
+  });
+
+  it("reserves scrollbar space for the shared modal", () => {
+    render(<ChakraProvider theme={theme}>{modalComponent}</ChakraProvider>);
+    expect(screen.getByRole("dialog").parentElement).toHaveStyle({
+      overflow: "auto",
+      scrollbarGutter: "stable",
+    });
+  });
+
+  it("reserves scrollbar space for a Chakra modal", () => {
+    render(
+      <ChakraProvider theme={theme}>
+        <ChakraModal isOpen onClose={mockCloseHandler}>
+          <ModalContent>Dialog content</ModalContent>
+        </ChakraModal>
+      </ChakraProvider>
+    );
+    expect(screen.getByRole("dialog").parentElement).toHaveStyle({
+      overflow: "auto",
+      scrollbarGutter: "stable",
+    });
   });
 
   it("renders a custom footer instead of the default actions", async () => {

@@ -9,12 +9,6 @@ const standardPageComponent = (
   </PageTemplate>
 );
 
-const reportPageComponent = (
-  <PageTemplate type="report">
-    <p>Report Test Text</p>
-  </PageTemplate>
-);
-
 describe("<PageTemplate />", () => {
   describe("standard", () => {
     it("should render standard page contents", () => {
@@ -25,12 +19,25 @@ describe("<PageTemplate />", () => {
     testA11y(standardPageComponent);
   });
 
-  describe("report", () => {
-    it("should render report page contents", () => {
-      const { getByText } = render(reportPageComponent);
-      expect(getByText("Report Test Text")).toBeVisible();
-    });
+  describe("dashboard", () => {
+    it("should constrain dashboard contents without constraining the preceding content", () => {
+      const { getByText } = render(
+        <PageTemplate
+          type="dashboard"
+          beforeContent={<a href="/">Return home</a>}
+        >
+          <p>Dashboard Test Text</p>
+        </PageTemplate>
+      );
 
-    testA11y(reportPageComponent);
+      const content = getByText("Dashboard Test Text").parentElement;
+      expect(content).toHaveStyle({
+        width: "100%",
+        maxWidth: "55.25rem",
+        marginInlineStart: "auto",
+        marginInlineEnd: "auto",
+      });
+      expect(content).not.toContainElement(getByText("Return home"));
+    });
   });
 });
