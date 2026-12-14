@@ -175,6 +175,27 @@ describe("<AddEditEmailModal />", () => {
     );
   });
 
+  it("allows All to be deselected to clear all states", async () => {
+    render(modal);
+    await selectOptions("States, 0 selected", ["All"]);
+
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: `States, ${Object.keys(StateNames).length} selected`,
+      })
+    );
+    const allOption = within(await screen.findByRole("menu")).getByRole(
+      "menuitemcheckbox",
+      { name: "All" }
+    );
+    expect(allOption).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(allOption);
+
+    expect(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    ).toBeVisible();
+  });
+
   it("selects every state when All is chosen after other states", async () => {
     render(modal);
     await selectOptions("States, 0 selected", ["Alabama", "All"]);
