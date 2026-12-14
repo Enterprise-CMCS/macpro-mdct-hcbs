@@ -190,6 +190,26 @@ describe("<AddEditEmailModal />", () => {
     );
   });
 
+  it("allows All to be deselected to clear all states", async () => {
+    render(modal);
+    await selectOptions("States, 0 selected", ["All"]);
+
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: `States, ${Object.keys(StateNames).length} selected`,
+      })
+    );
+    const allOption = within(
+      await screen.findByRole("dialog", { name: "States options" })
+    ).getByRole("checkbox", { name: "All" });
+    expect(allOption).toBeChecked();
+    await userEvent.click(allOption);
+    await userEvent.keyboard("{Escape}");
+    expect(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    ).toBeVisible();
+  });
+
   it("selects every state when All is chosen after other states", async () => {
     render(modal);
     await selectOptions("States, 0 selected", ["Alabama", "All"]);

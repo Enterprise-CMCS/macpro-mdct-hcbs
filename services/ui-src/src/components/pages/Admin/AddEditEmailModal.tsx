@@ -33,6 +33,7 @@ const MultiSelect = ({
   label,
   options,
   values,
+  selectedCount = values.length,
   error,
   disabled,
   onChange,
@@ -40,6 +41,7 @@ const MultiSelect = ({
   label: string;
   options: { label: string; value: string }[];
   values: string[];
+  selectedCount?: number;
   error: string;
   disabled: boolean;
   onChange: (values: string[]) => void;
@@ -61,12 +63,12 @@ const MultiSelect = ({
               rightIcon={<HiChevronDown />}
               sx={sx.menuButton}
               isDisabled={disabled}
-              aria-label={`${label}, ${values.length} selected`}
+              aria-label={`${label}, ${selectedCount} selected`}
               aria-invalid={!!error}
               aria-describedby={error ? `${id}-error` : undefined}
             >
               <span>
-                {label} ({values.length})
+                {label} ({selectedCount})
               </span>
             </MenuButton>
             <MenuList

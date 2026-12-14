@@ -144,12 +144,16 @@ export const DashboardPage = () => {
   };
 
   return (
-    <PageTemplate type="report" sxOverride={sx.layout}>
+    <PageTemplate
+      type="dashboard"
+      beforeContent={
+        <Link as={RouterLink} to="/" variant="return">
+          <Image src={arrowLeftIcon} alt="" className="icon" />
+          Return home
+        </Link>
+      }
+    >
       <Title tabTitle={`${reportName} - HCBS`} />
-      <Link as={RouterLink} to="/" variant="return">
-        <Image src={arrowLeftIcon} alt="" className="icon" />
-        Return home
-      </Link>
       {banner ? <Banner {...banner} key={banner.key} /> : null}
       <Box sx={sx.leadTextBox}>
         <Heading as="h1" variant="h1">
@@ -389,28 +393,10 @@ export const DashboardPage = () => {
 };
 
 const sx = {
-  layout: {
-    ".contentFlex": {
-      maxWidth: "appMax",
-      marginTop: "spacer4",
-      marginBottom: "spacer7",
-    },
-  },
   leadTextBox: {
-    width: "100%",
-    maxWidth: "55.25rem",
     marginTop: "spacer5",
-    marginX: "auto",
   },
   bodyBox: {
-    maxWidth: "55.25rem",
-    margin: "0 auto",
-    ".desktop &": {
-      width: "100%",
-    },
-    ".tablet &, .mobile &": {
-      margin: "0",
-    },
     ".ds-c-spinner": {
       "&:before": {
         borderColor: "palette.black",
