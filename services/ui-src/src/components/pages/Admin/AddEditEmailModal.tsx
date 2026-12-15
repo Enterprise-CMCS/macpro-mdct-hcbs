@@ -17,11 +17,16 @@ import { InlineError, TextField } from "@cmsgov/design-system";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { Modal } from "components";
 import { reportOptions } from "components/forms/AdminDashSelector";
-import { ErrorMessages } from "../../../constants";
+import { ErrorMessages, StateNames } from "../../../constants";
 import { getReportName, ReportType } from "types/report";
-import { StateMultiSelect } from "./StateMultiSelect";
+import { MultiSelect as CheckboxMultiSelect } from "components/forms/MultiSelect";
 import { NotificationAssignment } from "types/notification";
+import { isStateAbbr } from "types/other";
 import { isEmail } from "utils/validation/inputValidation";
+
+const stateOptions = Object.keys(StateNames)
+  .filter(isStateAbbr)
+  .map((value) => ({ value, label: StateNames[value] }));
 
 type Props = {
   modalDisclosure: { isOpen: boolean; onClose: () => void };
@@ -207,8 +212,11 @@ export const AddEditEmailModal = ({
             setErrors((previous) => ({ ...previous, email: "" }));
           }}
         />
-        <StateMultiSelect
+        <CheckboxMultiSelect
+          label="States"
+          options={stateOptions}
           selectAll
+          required
           values={states}
           error={errors.states}
           disabled={submitting}

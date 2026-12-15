@@ -12,26 +12,32 @@ import {
 import { InlineError } from "@cmsgov/design-system";
 import { HiChevronDown } from "react-icons/hi";
 import { Checkbox } from "components/checkbox/Checkbox";
-import { StateNames } from "../../../constants";
-import { isStateAbbr, StateAbbr } from "types/other";
 
-type Props = {
-  values: StateAbbr[];
-  onChange: (values: StateAbbr[]) => void;
+type Props<T extends string> = {
+  label: string;
+  options: { value: T; label: string }[];
+  values: T[];
+  onChange: (values: T[]) => void;
+  searchPlaceholder?: string;
+  searchLabel?: string;
   selectAll?: boolean;
+  required?: boolean;
   error?: string;
   disabled?: boolean;
 };
 
-const states = Object.keys(StateNames).filter(isStateAbbr);
-
-export const StateMultiSelect = ({
+export const MultiSelect = <T extends string>({
+  label,
+  options,
   values,
   onChange,
-  selectAll = false,
+  searchPlaceholder = `Search ${label.toLowerCase()}`,
+  searchLabel = `Search ${label.toLowerCase()} by name`,
+  selectAll,
+  required,
   error,
   disabled,
-}: Props) => {
+}: Props<T>) => {
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -41,21 +47,22 @@ export const StateMultiSelect = ({
     setIsOpen(false);
     setSearch("");
   };
+  const searchText = search.toLowerCase();
   const matchesSearch = (label: string) =>
-    label.toLowerCase().startsWith(search.toLowerCase());
+    label.toLowerCase().startsWith(searchText);
   const validationProps = {
     "aria-invalid": !!error,
     "aria-describedby": error ? `${id}-error` : undefined,
   };
 
   return (
-    <FormControl isInvalid={!!error} isRequired={selectAll}>
+    <FormControl isInvalid={!!error} isRequired={required}>
       <FormLabel
         id={`${id}-label`}
-        fontWeight={selectAll ? "bold" : undefined}
+        fontWeight={required ? "bold" : undefined}
         requiredIndicator={null}
       >
-        States
+        {label}
       </FormLabel>
       {error && <InlineError id={`${id}-error`}>{error}</InlineError>}
       <Popover
@@ -78,8 +85,8 @@ export const StateMultiSelect = ({
               className="ds-c-field"
               sx={sx.search}
               isDisabled={disabled}
-              placeholder="Search states"
-              aria-label="Search states by name"
+              placeholder={searchPlaceholder}
+              aria-label={searchLabel}
               {...validationProps}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -108,18 +115,21 @@ export const StateMultiSelect = ({
               rightIcon={<HiChevronDown />}
               sx={sx.trigger}
               isDisabled={disabled}
-              aria-label={`States, ${values.length} selected`}
+              aria-label={`${label}, ${values.length} selected`}
               {...validationProps}
             >
-              States ({values.length})
+              {label} ({values.length})
             </Button>
           )}
         </PopoverTrigger>
         <PopoverContent
           as="div"
-          aria-label="States options"
+          aria-label={`${label} options`}
           rootProps={{ style: { zIndex: 1500 } }}
           sx={sx.menu}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") returnFocus.current = true;
+          }}
         >
           <Box
             as="fieldset"
@@ -132,27 +142,30 @@ export const StateMultiSelect = ({
                 id={`${id}-all`}
                 name={`${id}-all`}
                 label="All"
-                checked={states.every((value) => values.includes(value))}
+                checked={
+                  options.length > 0 &&
+                  options.every(({ value }) => values.includes(value))
+                }
                 onCheckedChange={(checked) =>
-                  onChange(checked ? [...states] : [])
+                  onChange(checked ? options.map(({ value }) => value) : [])
                 }
               />
             )}
-            {states
-              .filter((value) => matchesSearch(StateNames[value]))
-              .map((value) => (
+            {options
+              .filter((option) => matchesSearch(option.label))
+              .map(({ value, label: optionLabel }) => (
                 <Checkbox
                   key={value}
-                  id={`${id}-${value}`}
-                  name={`${id}-states`}
+                  id={`${id}-option-${value}`}
+                  name={`${id}-options`}
                   value={value}
-                  label={StateNames[value]}
+                  label={optionLabel}
                   checked={values.includes(value)}
                   onCheckedChange={(checked) =>
                     onChange(
                       checked
                         ? [...values, value]
-                        : values.filter((state) => state !== value)
+                        : values.filter((selected) => selected !== value)
                     )
                   }
                 />
