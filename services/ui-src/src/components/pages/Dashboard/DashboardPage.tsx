@@ -62,7 +62,7 @@ export const DashboardPage = () => {
     : `${reportName}s`;
   const filterYear = searchParams.get("year") || "All";
   const filterDropdownOptions =
-    reportType === ReportType.IMA
+    reportType === ReportType.IMA || reportType === ReportType.HDCWC
       ? [
           { label: "All", value: "All" },
           { label: "2028", value: "2028" },
@@ -136,18 +136,24 @@ export const DashboardPage = () => {
         return "Start Quality Improvement Plan";
       case ReportType.IMA:
         return "Start Incident Management Assessment";
+      case ReportType.HDCWC:
+        return "Start HCBS Direct Care Worker Compensation Report";
       default:
         return `Start ${reportName}`;
     }
   };
 
   return (
-    <PageTemplate type="report" sxOverride={sx.layout}>
+    <PageTemplate
+      type="dashboard"
+      beforeContent={
+        <Link as={RouterLink} to="/" variant="return">
+          <Image src={arrowLeftIcon} alt="" className="icon" />
+          Return home
+        </Link>
+      }
+    >
       <Title tabTitle={`${reportName} - HCBS`} />
-      <Link as={RouterLink} to="/" variant="return">
-        <Image src={arrowLeftIcon} alt="" className="icon" />
-        Return home
-      </Link>
       {banner ? <Banner {...banner} key={banner.key} /> : null}
       <Box sx={sx.leadTextBox}>
         <Heading as="h1" variant="h1">
@@ -274,7 +280,8 @@ export const DashboardPage = () => {
                     );
                   } else if (
                     reportType === ReportType.QIP ||
-                    reportType === ReportType.IMA
+                    reportType === ReportType.IMA ||
+                    reportType === ReportType.HDCWC
                   ) {
                     return null;
                   } else {
@@ -386,28 +393,10 @@ export const DashboardPage = () => {
 };
 
 const sx = {
-  layout: {
-    ".contentFlex": {
-      maxWidth: "appMax",
-      marginTop: "spacer4",
-      marginBottom: "spacer7",
-    },
-  },
   leadTextBox: {
-    width: "100%",
-    maxWidth: "55.25rem",
     marginTop: "spacer5",
-    marginX: "auto",
   },
   bodyBox: {
-    maxWidth: "55.25rem",
-    margin: "0 auto",
-    ".desktop &": {
-      width: "100%",
-    },
-    ".tablet &, .mobile &": {
-      margin: "0",
-    },
     ".ds-c-spinner": {
       "&:before": {
         borderColor: "palette.black",

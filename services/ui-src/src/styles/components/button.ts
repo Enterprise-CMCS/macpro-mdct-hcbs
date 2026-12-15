@@ -80,6 +80,7 @@ const outlineVariant = () => ({
   },
   _hover: {
     ...theme.components.Button.variants.transparent._hover,
+    backgroundColor: "palette.gray_lightest",
     borderColor: "palette.primary_darker",
     span: {
       filter: svgFilters.primary_darker,

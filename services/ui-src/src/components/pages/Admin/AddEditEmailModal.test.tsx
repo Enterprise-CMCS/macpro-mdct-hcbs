@@ -81,7 +81,7 @@ describe("<AddEditEmailModal />", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("lists states from constants and all available report types", async () => {
+  it("lists states from constants and all available report types (sorted alphabetically)", async () => {
     render(modal);
     await userEvent.click(
       screen.getByRole("button", { name: "States, 0 selected" })
@@ -94,10 +94,10 @@ describe("<AddEditEmailModal />", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Report Types, 0 selected" })
     );
-    expect(await getVisibleMenuOptions()).toEqual(
-      [ReportType.QMS, ReportType.HA, ReportType.QIP].map(
-        (type) => `${type}: ${getReportName(type)}`
-      )
+    expect((await getVisibleMenuOptions()).toSorted()).toEqual(
+      [ReportType.QMS, ReportType.HA, ReportType.QIP]
+        .map((type) => `${type}: ${getReportName(type)}`)
+        .toSorted()
     );
   });
 
@@ -109,14 +109,17 @@ describe("<AddEditEmailModal />", () => {
       isCiReportActive: true,
       isPcpReportActive: true,
       isImaReportActive: true,
+      isHdcwcReportActive: true,
       isWwlReportActive: true,
     });
     render(modal);
     await userEvent.click(
       screen.getByRole("button", { name: "Report Types, 0 selected" })
     );
-    expect(await getVisibleMenuOptions()).toEqual(
-      Object.values(ReportType).map((type) => `${type}: ${getReportName(type)}`)
+    expect((await getVisibleMenuOptions()).toSorted()).toEqual(
+      Object.values(ReportType)
+        .map((type) => `${type}: ${getReportName(type)}`)
+        .toSorted()
     );
   });
 
@@ -170,6 +173,27 @@ describe("<AddEditEmailModal />", () => {
         reports: [ReportType.HA],
       })
     );
+  });
+
+  it("allows All to be deselected to clear all states", async () => {
+    render(modal);
+    await selectOptions("States, 0 selected", ["All"]);
+
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: `States, ${Object.keys(StateNames).length} selected`,
+      })
+    );
+    const allOption = within(await screen.findByRole("menu")).getByRole(
+      "menuitemcheckbox",
+      { name: "All" }
+    );
+    expect(allOption).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(allOption);
+
+    expect(
+      screen.getByRole("button", { name: "States, 0 selected" })
+    ).toBeVisible();
   });
 
   it("selects every state when All is chosen after other states", async () => {

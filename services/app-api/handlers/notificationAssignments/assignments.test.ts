@@ -42,7 +42,7 @@ const emailsEvent = (reportType = ReportType.HA as string, state = "AL") =>
 describe("Notification assignment handlers", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    vi.mocked(authenticatedUser).mockReturnValue(user);
+    vi.mocked(authenticatedUser).mockResolvedValue(user);
     vi.mocked(scanNotificationAssignments).mockResolvedValue([assignment]);
   });
 
@@ -69,7 +69,7 @@ describe("Notification assignment handlers", () => {
   it.each(Object.values(UserRoles).filter((role) => role !== UserRoles.ADMIN))(
     "denies reads and writes for %s",
     async (role) => {
-      vi.mocked(authenticatedUser).mockReturnValue({ ...user, role });
+      vi.mocked(authenticatedUser).mockResolvedValue({ ...user, role });
       expect((await putNotificationAssignment(event())).statusCode).toBe(403);
       expect((await fetchNotificationAssignments(event())).statusCode).toBe(
         403
@@ -84,7 +84,7 @@ describe("Notification assignment handlers", () => {
   );
 
   it("denies unauthenticated requests", async () => {
-    vi.mocked(authenticatedUser).mockReturnValue(undefined);
+    vi.mocked(authenticatedUser).mockResolvedValue(undefined);
     expect((await putNotificationAssignment(event())).statusCode).toBe(401);
     expect((await fetchNotificationAssignments(event())).statusCode).toBe(401);
     expect((await deleteNotificationAssignment(deleteEvent())).statusCode).toBe(
@@ -142,14 +142,14 @@ describe("Notification assignment handlers", () => {
   });
 
   it("denies the emails lookup to non-admins and unauthenticated users", async () => {
-    vi.mocked(authenticatedUser).mockReturnValue({
+    vi.mocked(authenticatedUser).mockResolvedValue({
       ...user,
       role: UserRoles.STATE_USER,
     });
     expect((await fetchEmailsForReportAndState(emailsEvent())).statusCode).toBe(
       403
     );
-    vi.mocked(authenticatedUser).mockReturnValue(undefined);
+    vi.mocked(authenticatedUser).mockResolvedValue(undefined);
     expect((await fetchEmailsForReportAndState(emailsEvent())).statusCode).toBe(
       401
     );

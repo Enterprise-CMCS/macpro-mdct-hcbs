@@ -178,15 +178,6 @@ export function createUiAuthComponents(props: CreateUiAuthComponentsProps) {
       CognitoAuthorizedPolicy: new iam.PolicyDocument({
         statements: [
           new iam.PolicyStatement({
-            actions: [
-              "mobileanalytics:PutEvents",
-              "cognito-sync:*",
-              "cognito-identity:*",
-            ],
-            resources: ["*"],
-            effect: iam.Effect.ALLOW,
-          }),
-          new iam.PolicyStatement({
             actions: ["execute-api:Invoke"],
             resources: [
               `arn:aws:execute-api:${Aws.REGION}:${Aws.ACCOUNT_ID}:${restApiId}/*`,

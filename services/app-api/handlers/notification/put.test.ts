@@ -13,7 +13,7 @@ const mockUser = {
   role: UserRoles.ADMIN,
   fullName: "mock username",
 } as User;
-vi.mocked(authenticatedUser).mockReturnValue(mockUser);
+vi.mocked(authenticatedUser).mockResolvedValue(mockUser);
 
 vi.mock("../../storage/notifications", () => ({
   scanAllNotifications: vi.fn(),
@@ -44,7 +44,7 @@ describe("putNotifications", () => {
   });
 
   it("should return an error if the user is not authorized", async () => {
-    vi.mocked(authenticatedUser).mockReturnValueOnce({
+    vi.mocked(authenticatedUser).mockResolvedValueOnce({
       ...mockUser,
       role: UserRoles.STATE_USER,
     });
@@ -55,7 +55,7 @@ describe("putNotifications", () => {
   });
 
   it("should return an error if the notification data is invalid", async () => {
-    vi.mocked(authenticatedUser).mockReturnValueOnce({
+    vi.mocked(authenticatedUser).mockResolvedValueOnce({
       ...mockUser,
       role: UserRoles.ADMIN,
     });
@@ -65,7 +65,7 @@ describe("putNotifications", () => {
   });
 
   it("should put data if the user is authorized and data is valid", async () => {
-    vi.mocked(authenticatedUser).mockReturnValueOnce({
+    vi.mocked(authenticatedUser).mockResolvedValueOnce({
       ...mockUser,
       role: UserRoles.ADMIN,
     });

@@ -1,25 +1,52 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  authenticatedUser,
-  parseUserFromToken,
-  DecodedToken,
-} from "../authentication";
+import { authenticatedUser, parseUserFromToken } from "../authentication";
 import { APIGatewayProxyEvent, UserRoles } from "../../types/types";
+
+const { mockVerify } = vi.hoisted(() => ({
+  mockVerify: vi.fn().mockImplementation((apiKey: string) =>
+    // Our mock verifier will not verify; it will only parse.
+    JSON.parse(atob(apiKey.split(".")[1]))
+  ),
+}));
+
+vi.mock("aws-jwt-verify", async (importOriginal) => ({
+  ...(await importOriginal()),
+  CognitoJwtVerifier: {
+    create: (_: unknown, additionalProperties: unknown) => {
+      expect(additionalProperties).toBeDefined();
+      return { verify: mockVerify };
+    },
+  },
+}));
 
 const encodeJwt = (x: any) => `eyJhbGciOiJub25lIn0.${btoa(JSON.stringify(x))}.`;
 
-const mockToken: DecodedToken = {
+const mockToken = {
   "custom:cms_roles": "other-role,mdcthcbs-state-user,another-role",
   "custom:cms_state": "CO",
   email: "stateuser@test.com",
   given_name: "Helen Hunt",
   family_name: "Jackson",
-};
+  iss: "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_MockPoolId",
+  sub: "mock-cognito-sub",
+} as any;
 const apiKeyEvent = {
-  headers: { "x-api-key": encodeJwt(mockToken) } as Record<string, string>,
+  headers: {
+    "x-api-key": encodeJwt(mockToken),
+  } as Record<string, string>,
+  requestContext: {
+    identity: {
+      cognitoAuthenticationProvider: "foo:CognitoSignIn:mock-cognito-sub",
+    },
+  },
 } as APIGatewayProxyEvent;
 const noKeyEvent = {
-  headers: { "x-api-key": encodeJwt(null) } as Record<string, string>,
+  headers: { "x-api-key": "" } as Record<string, string>,
+  requestContext: {
+    identity: {
+      cognitoAuthenticationProvider: "foo:CognitoSignIn:mock-cognito-sub",
+    },
+  },
 } as APIGatewayProxyEvent;
 
 describe("Authentication methods", () => {
@@ -28,14 +55,61 @@ describe("Authentication methods", () => {
       vi.clearAllMocks();
     });
 
-    it("should not authorize when token is missing or invalid", () => {
-      const authStatus = authenticatedUser(noKeyEvent);
+    it("should not authorize when token is missing or invalid", async () => {
+      const authStatus = await authenticatedUser(noKeyEvent);
       expect(authStatus).toBeFalsy();
     });
 
-    it("should authorize when api key is passed and environment variables are set", () => {
-      const authStatus = authenticatedUser(apiKeyEvent);
+    it("should authorize when api key is passed and environment variables are set", async () => {
+      const authStatus = await authenticatedUser(apiKeyEvent);
       expect(authStatus).toBeTruthy();
+    });
+
+    it("should not authorize when token issuer does not match", async () => {
+      const badIssuerEvent = {
+        headers: {
+          "x-api-key": encodeJwt({ ...mockToken, iss: "invalid-issuer" }),
+        } as Record<string, string>,
+      } as APIGatewayProxyEvent;
+      const authStatus = await authenticatedUser(badIssuerEvent);
+      expect(authStatus).toBeFalsy();
+    });
+
+    it("should not authorize when Cognito environment variables are missing", async () => {
+      const { COGNITO_USER_POOL_ID, COGNITO_USER_POOL_CLIENT_ID } = process.env;
+      try {
+        delete process.env.COGNITO_USER_POOL_ID;
+        delete process.env.COGNITO_USER_POOL_CLIENT_ID;
+
+        const authStatus = await authenticatedUser(apiKeyEvent);
+        expect(authStatus).toBeFalsy();
+      } finally {
+        process.env.COGNITO_USER_POOL_ID = COGNITO_USER_POOL_ID;
+        process.env.COGNITO_USER_POOL_CLIENT_ID = COGNITO_USER_POOL_CLIENT_ID;
+      }
+    });
+
+    it("should not authorize when signature verification fails", async () => {
+      mockVerify.mockImplementationOnce(async () => {
+        throw new Error("no");
+      });
+      const authStatus = await authenticatedUser(apiKeyEvent);
+      expect(authStatus).toBeFalsy();
+    });
+
+    it("should not authorize when sub does not match request context", async () => {
+      const badSubEvent = {
+        headers: {
+          "x-api-key": encodeJwt(mockToken),
+        } as Record<string, string>,
+        requestContext: {
+          identity: {
+            cognitoAuthenticationProvider: "foo:CognitoSignIn:the-wrong-sub",
+          },
+        },
+      } as APIGatewayProxyEvent;
+      const authStatus = await authenticatedUser(badSubEvent);
+      expect(authStatus).toBeFalsy();
     });
   });
 

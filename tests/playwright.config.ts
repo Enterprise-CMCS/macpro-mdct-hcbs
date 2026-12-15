@@ -58,7 +58,7 @@ export default defineConfig({
   /* Run your local dev server before starting the tests */
   webServer: {
     command: process.env.CI ? "" : "cd ../ && ./run local",
-    url: process.env.BASE_URL || "http://localhost:3000",
+    url: process.env.BASE_URL || "http://localhost:3000/",
     reuseExistingServer: !!process.env.CI,
     stdout: "pipe",
     /* Give Localstack enough time to start up initially. 300000ms = 5min */

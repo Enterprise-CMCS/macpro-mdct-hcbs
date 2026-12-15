@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   Box,
   Button,
@@ -20,6 +20,7 @@ import { Choice } from "@cmsgov/design-system";
 import addIcon from "assets/icons/add/icon_add_blue.svg";
 import cancelIcon from "assets/icons/cancel/icon_cancel_primary.svg";
 import errorIcon from "assets/icons/status/icon_status_alert.svg";
+import warningIcon from "assets/icons/alert/icon_warning_brown.svg";
 import { ImaTableColumn, ImaTableRow } from "types";
 import { ErrorMessages } from "../../constants";
 
@@ -58,11 +59,17 @@ export const ImaTable = ({
   onAddRow,
   onDeleteRow,
 }: ImaTableProps) => {
+  const instanceId = useId();
   const answerColumns = columns.filter((column) => column.type === "answer");
-  const visibleColumns = allowUserCreatedRows
+  const showDeleteColumn =
+    allowUserCreatedRows &&
+    rows.some((row) => row.isUserCreated) &&
+    columns.some((column) => column.type === "delete");
+  const visibleColumns = showDeleteColumn
     ? columns
     : columns.filter((column) => column.type !== "delete");
-  const isExtraWideTable = visibleColumns.length >= 5;
+  const isExtraWideTable =
+    (allowUserCreatedRows ? columns : visibleColumns).length >= 5;
   const tableClassName = isExtraWideTable ? "ima-table--extra-wide" : undefined;
   // Only show the required-response error after a user has blurred the field.
   const [touchedRowIds, setTouchedRowIds] = useState(new Set<string>());
@@ -78,7 +85,13 @@ export const ImaTable = ({
         <Thead>
           <Tr>
             {visibleColumns.map((column) => (
-              <Th key={column.id} scope="col">
+              <Th
+                key={column.id}
+                scope="col"
+                className={
+                  column.type === "delete" ? "ima-delete-heading" : undefined
+                }
+              >
                 {column.label}
               </Th>
             ))}
@@ -87,6 +100,9 @@ export const ImaTable = ({
         <Tbody>
           {rows.map((row) => {
             const rowName = row.description || "new incident type";
+            const showWarning =
+              !row.isUserCreated && row.isNonCompliant && !!errorMessage;
+            const warningId = `${instanceId}-${row.id}-warning`;
             return (
               <Tr key={row.id}>
                 <Td>
@@ -130,13 +146,25 @@ export const ImaTable = ({
                   ) : (
                     <Text fontSize="body_md">{row.description}</Text>
                   )}
-                  {!row.isUserCreated && row.isNonCompliant && errorMessage && (
-                    <HStack role="alert" spacing="0.25rem" alignItems="center">
-                      <Image src={errorIcon} alt="" boxSize="0.75rem" />
-                      <Text color="palette.error" fontSize="body_md">
-                        {errorMessage}
-                      </Text>
-                    </HStack>
+                  {!row.isUserCreated && (
+                    <Box role="status" aria-live="polite">
+                      {showWarning && (
+                        <HStack
+                          spacing="0.25rem"
+                          alignItems="center"
+                          marginTop="0.25rem"
+                        >
+                          <Image src={warningIcon} alt="" boxSize="1rem" />
+                          <Text
+                            id={warningId}
+                            color="palette.warn_darkest"
+                            fontSize="body_md"
+                          >
+                            {errorMessage}
+                          </Text>
+                        </HStack>
+                      )}
+                    </Box>
                   )}
                 </Td>
                 {answerColumns.map((column) => (
@@ -151,13 +179,14 @@ export const ImaTable = ({
                       value={column.id}
                       label={column.label}
                       aria-label={`${column.label} for ${rowName}`}
+                      aria-describedby={showWarning ? warningId : undefined}
                       disabled={disabled}
                       checked={row.answer === column.id}
                       onChange={() => onAnswerChange(row.id, column.id)}
                     />
                   </Td>
                 ))}
-                {allowUserCreatedRows && (
+                {showDeleteColumn && (
                   <Td className="ima-delete-cell">
                     {row.isUserCreated && (
                       <Button
