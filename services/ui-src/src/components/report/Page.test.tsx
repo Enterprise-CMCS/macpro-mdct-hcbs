@@ -394,6 +394,186 @@ describe("<Page/>", () => {
   });
 });
 
+describe("Investigation Referrals hidden elements", () => {
+  it.each(["Yes", "No"])(
+    "clears the table and saved follow-up %s when referrals are set to No",
+    async (followUpAnswer) => {
+      const report = {
+        type: ReportType.IMA,
+        pages: [
+          {
+            id: "investigation-referrals",
+            navTitle: "Investigation Referrals",
+            tabTitle: "Investigation Referrals",
+            type: PageType.Standard,
+            sidebar: true,
+            elements: [
+              {
+                type: ElementType.Radio,
+                id: "investigation-referrals-question",
+                label: "Referrals?",
+                required: true,
+                clickAction: "clearHiddenElements",
+                choices: [
+                  { label: "Yes", value: "yes" },
+                  { label: "No", value: "no" },
+                ],
+              },
+              {
+                type: ElementType.Radio,
+                id: "investigation-referrals-follow-up",
+                label: "Agreement?",
+                required: true,
+                hideCondition: {
+                  controllerElementId: "investigation-referrals-question",
+                  answer: "no",
+                },
+                choices: [
+                  {
+                    label: "Yes",
+                    value: "yes",
+                    checkedChildren: [
+                      {
+                        type: ElementType.Checkbox,
+                        id: "investigation-referrals-entities",
+                        label: "Entities?",
+                        required: true,
+                        choices: [{ label: "APS", value: "aps" }],
+                      },
+                    ],
+                  },
+                  { label: "No", value: "no" },
+                ],
+              },
+              {
+                type: ElementType.ImaTable,
+                id: "investigation-referrals-table",
+                caption: "Investigation Referrals Table",
+                label: "Referral information",
+                columns: [
+                  { id: "description", label: "Entity", type: "description" },
+                  { id: "not-referred", label: "No Referral", type: "answer" },
+                  { id: "both", label: "Status & Resolution", type: "answer" },
+                ],
+                rows: [
+                  { id: "aps", description: "APS" },
+                  { id: "cps", description: "CPS" },
+                ],
+                complianceRule: ComplianceRules.AnyPartialOrAllNotReferred,
+                hideCondition: {
+                  controllerElementId: "investigation-referrals-question",
+                  answer: "no",
+                },
+              },
+            ],
+          },
+        ],
+      } as Report;
+      useStore.setState({
+        user: mockStateUser,
+        report,
+        pageMap: new Map([["investigation-referrals", 0]]),
+        currentPageId: "investigation-referrals",
+      });
+
+      const TestPage = () => {
+        const page = useStore(currentPageSelector)!;
+        return (
+          <Page
+            id={page.id}
+            elements={page.elements!}
+            setElements={(elements) => {
+              const currentReport = useStore.getState().report!;
+              useStore.setState({
+                report: {
+                  ...currentReport,
+                  pages: currentReport.pages.map((reportPage) =>
+                    isFormPageTemplate(reportPage) && reportPage.id === page.id
+                      ? { ...reportPage, elements }
+                      : reportPage
+                  ),
+                },
+              });
+            }}
+          />
+        );
+      };
+
+      render(<TestPage />);
+      await userEvent.click(
+        within(
+          screen.getByRole("radiogroup", { name: "Referrals?" })
+        ).getByRole("radio", { name: "Yes" })
+      );
+      await userEvent.click(
+        screen.getByRole("radio", { name: "No Referral for APS" })
+      );
+      await userEvent.click(
+        screen.getByRole("radio", { name: "Status & Resolution for CPS" })
+      );
+      const selectedTable = currentPageSelector(useStore.getState())!
+        .elements![2] as ImaTableTemplate;
+      expect(selectedTable.answer?.map((row) => row.answer)).toEqual([
+        "not-referred",
+        "both",
+      ]);
+      await userEvent.click(
+        within(
+          screen.getByRole("radiogroup", { name: "Agreement?" })
+        ).getByRole("radio", { name: followUpAnswer })
+      );
+      if (followUpAnswer === "Yes") {
+        await userEvent.click(screen.getByRole("checkbox", { name: "APS" }));
+        const selectedFollowUp = currentPageSelector(useStore.getState())!
+          .elements![1] as RadioTemplate;
+        expect(
+          (selectedFollowUp.choices[0].checkedChildren![0] as CheckboxTemplate)
+            .answer
+        ).toEqual(["aps"]);
+      }
+
+      await userEvent.click(
+        within(
+          screen.getByRole("radiogroup", { name: "Referrals?" })
+        ).getByRole("radio", { name: "No" })
+      );
+
+      const followUp = currentPageSelector(useStore.getState())!
+        .elements![1] as RadioTemplate;
+      expect(followUp.answer).toBeUndefined();
+      expect(
+        (followUp.choices[0].checkedChildren![0] as CheckboxTemplate).answer
+      ).toBeUndefined();
+      expect(
+        screen.queryByRole("radiogroup", { name: "Agreement?" })
+      ).not.toBeInTheDocument();
+      expect(
+        (
+          currentPageSelector(useStore.getState())!
+            .elements![2] as ImaTableTemplate
+        ).answer
+      ).toBeUndefined();
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+
+      await userEvent.click(
+        within(
+          screen.getByRole("radiogroup", { name: "Referrals?" })
+        ).getByRole("radio", { name: "Yes" })
+      );
+      expect(
+        within(screen.getByRole("radiogroup", { name: "Agreement?" }))
+          .getAllByRole("radio")
+          .every((radio) => !(radio as HTMLInputElement).checked)
+      ).toBe(true);
+      expect(
+        within(screen.getByRole("table"))
+          .getAllByRole("radio")
+          .every((radio) => !(radio as HTMLInputElement).checked)
+      ).toBe(true);
+    }
+  );
+});
+
 describe("Investigation Referrals page", () => {
   const imaReportTemplate = {
     type: ReportType.IMA,

@@ -165,7 +165,10 @@ describe("IMA Investigation Referrals", () => {
   ) as RadioTemplate;
 
   it("should not mark No as non-compliant", () => {
-    expect(mainQuestion).toMatchObject({ type: ElementType.Radio });
+    expect(mainQuestion).toMatchObject({
+      type: ElementType.Radio,
+      clickAction: "clearHiddenElements",
+    });
     expect(mainQuestion).not.toHaveProperty("nonCompliantOn");
   });
 
