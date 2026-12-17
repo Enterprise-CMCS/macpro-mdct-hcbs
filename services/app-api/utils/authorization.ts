@@ -28,7 +28,7 @@ export const canWriteState = (user: User, state: StateAbbr) => {
 };
 
 export const canWriteBanner = (user: User) => {
-  return user.role == UserRoles.ADMIN;
+  return [UserRoles.ADMIN, UserRoles.APPROVER].includes(user.role);
 };
 
 export const canArchiveReport = (user: User) => {
@@ -44,5 +44,5 @@ export const canReleaseReport = (user: User) => {
 };
 
 export const canChangeNotification = (user: User) => {
-  return user.role == UserRoles.ADMIN;
+  return [UserRoles.ADMIN, UserRoles.APPROVER].includes(user.role);
 };
