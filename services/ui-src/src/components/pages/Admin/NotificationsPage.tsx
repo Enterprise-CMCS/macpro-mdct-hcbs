@@ -18,6 +18,7 @@ import { Dropdown as CmsdsDropdown } from "@cmsgov/design-system";
 import { AccordionItem, PageTemplate } from "components";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { AddEditEmailModal } from "./AddEditEmailModal";
+import { MultiSelect } from "components/forms/MultiSelect";
 import { NotificationAssignmentsTable } from "./NotificationAssignmentsTable";
 import { NotificationAssignment } from "types/notification";
 import { getReportName, isReportType, ReportType } from "types/report";
@@ -29,6 +30,10 @@ import {
   getNotificationAssignments,
   putNotificationAssignment,
 } from "utils/api/requestMethods/notificationAssignments";
+
+const stateOptions = Object.keys(StateNames)
+  .filter(isStateAbbr)
+  .map((value) => ({ value, label: StateNames[value] }));
 
 export const NotificationsPage = ({
   disabled = false,
@@ -176,26 +181,11 @@ export const NotificationsPage = ({
             </Flex>
             <Flex sx={sx.filters}>
               <Box sx={sx.filterField}>
-                <CmsdsDropdown
-                  name="notification-state-filter"
+                <MultiSelect
                   label="States"
-                  value=""
-                  options={[
-                    { label: "- Select an option -", value: "" },
-                    ...Object.entries(StateNames).map(([value, label]) => ({
-                      value,
-                      label,
-                    })),
-                  ]}
-                  onChange={({ target: { value } }) => {
-                    if (isStateAbbr(value)) {
-                      setSelectedStates((previous) =>
-                        previous.includes(value)
-                          ? previous
-                          : [...previous, value]
-                      );
-                    }
-                  }}
+                  options={stateOptions}
+                  values={selectedStates}
+                  onChange={setSelectedStates}
                 />
               </Box>
               <Box sx={sx.filterField}>

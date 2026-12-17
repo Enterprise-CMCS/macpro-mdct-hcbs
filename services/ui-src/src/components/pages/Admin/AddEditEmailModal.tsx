@@ -19,11 +19,14 @@ import { Modal } from "components";
 import { reportOptions } from "components/forms/AdminDashSelector";
 import { ErrorMessages, StateNames } from "../../../constants";
 import { getReportName, ReportType } from "types/report";
-import { isStateAbbr } from "types/other";
+import { MultiSelect as CheckboxMultiSelect } from "components/forms/MultiSelect";
 import { NotificationAssignment } from "types/notification";
+import { isStateAbbr } from "types/other";
 import { isEmail } from "utils/validation/inputValidation";
 
-const stateAbbreviations = Object.keys(StateNames);
+const stateOptions = Object.keys(StateNames)
+  .filter(isStateAbbr)
+  .map((value) => ({ value, label: StateNames[value] }));
 
 type Props = {
   modalDisclosure: { isOpen: boolean; onClose: () => void };
@@ -209,35 +212,16 @@ export const AddEditEmailModal = ({
             setErrors((previous) => ({ ...previous, email: "" }));
           }}
         />
-        <MultiSelect
+        <CheckboxMultiSelect
           label="States"
-          options={[
-            { value: "ALL", label: "All" },
-            ...Object.entries(StateNames).map(([value, label]) => ({
-              value,
-              label,
-            })),
-          ]}
-          values={
-            states.length === stateAbbreviations.length
-              ? [...states, "ALL"]
-              : states
-          }
-          selectedCount={states.length}
+          options={stateOptions}
+          selectAll
+          required
+          values={states}
           error={errors.states}
           disabled={submitting}
           onChange={(selected) => {
-            setStates((prevStates) => {
-              const selectedStates = selected.filter(isStateAbbr);
-              const allSelected =
-                prevStates.length === stateAbbreviations.length;
-              if (selected.includes("ALL")) {
-                return allSelected
-                  ? selectedStates
-                  : stateAbbreviations.filter(isStateAbbr);
-              }
-              return allSelected ? [] : selectedStates;
-            });
+            setStates(selected);
             setErrors((previous) => ({ ...previous, states: "" }));
           }}
         />
