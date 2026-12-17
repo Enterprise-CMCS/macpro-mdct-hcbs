@@ -66,22 +66,21 @@ describe("Notification assignment handlers", () => {
     expect(JSON.parse(result.body!)).toEqual([assignment]);
   });
 
-  it.each(Object.values(UserRoles).filter((role) => role !== UserRoles.ADMIN))(
-    "denies reads and writes for %s",
-    async (role) => {
-      vi.mocked(authenticatedUser).mockResolvedValue({ ...user, role });
-      expect((await putNotificationAssignment(event())).statusCode).toBe(403);
-      expect((await fetchNotificationAssignments(event())).statusCode).toBe(
-        403
-      );
-      expect(putStoredAssignment).not.toHaveBeenCalled();
-      expect(scanNotificationAssignments).not.toHaveBeenCalled();
-      expect(
-        (await deleteNotificationAssignment(deleteEvent())).statusCode
-      ).toBe(403);
-      expect(deleteStoredAssignment).not.toHaveBeenCalled();
-    }
-  );
+  it.each(
+    Object.values(UserRoles).filter(
+      (role) => ![UserRoles.ADMIN, UserRoles.APPROVER].includes(role)
+    )
+  )("denies reads and writes for %s", async (role) => {
+    vi.mocked(authenticatedUser).mockResolvedValue({ ...user, role });
+    expect((await putNotificationAssignment(event())).statusCode).toBe(403);
+    expect((await fetchNotificationAssignments(event())).statusCode).toBe(403);
+    expect(putStoredAssignment).not.toHaveBeenCalled();
+    expect(scanNotificationAssignments).not.toHaveBeenCalled();
+    expect((await deleteNotificationAssignment(deleteEvent())).statusCode).toBe(
+      403
+    );
+    expect(deleteStoredAssignment).not.toHaveBeenCalled();
+  });
 
   it("denies unauthenticated requests", async () => {
     vi.mocked(authenticatedUser).mockResolvedValue(undefined);
