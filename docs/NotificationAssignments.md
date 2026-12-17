@@ -1,7 +1,8 @@
 # Notification assignments table
 
 With `notificationsSystem` enabled, the Notifications Settings page loads saved
-assignments and persists Add Email submissions through the admin-only page.
+assignments and persists Add Email submissions through the admin-only page. BOR and
+Approver users should have access to this functionality.
 
 Developers can interact with the DynamoDB table through the primary three call patterns:
 `GET /notification-assignments`, `PUT /notification-assignments`, and `DELETE /notification-assignments/{email}`
