@@ -216,7 +216,7 @@ export const EligibilityTableElement = (
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>{modalMode} other eligibility</ModalHeader>
+          <ModalHeader as="h1">{modalMode} other eligibility</ModalHeader>
           <Button
             className="close"
             leftIcon={<Image src={closeIcon} alt="Close" />}
