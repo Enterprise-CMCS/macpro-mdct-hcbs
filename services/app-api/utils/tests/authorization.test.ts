@@ -96,10 +96,10 @@ describe("Authorization functions", () => {
     });
   });
   describe("canWriteBanner", () => {
-    it("should ONLY allow admins, forbid others", () => {
+    it("should ONLY allow admins and approvers, forbid others", () => {
       expect(canWriteBanner(adminUser)).toBe(true);
+      expect(canWriteBanner(approverUser)).toBe(true);
 
-      expect(canWriteBanner(approverUser)).toBe(false);
       expect(canWriteBanner(cmsReviewerUser)).toBe(false);
       expect(canWriteBanner(stateUser)).toBe(false);
       expect(canWriteBanner(helpDeskUser)).toBe(false);
