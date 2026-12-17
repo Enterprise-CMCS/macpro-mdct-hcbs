@@ -82,6 +82,23 @@ describe("Notification assignment handlers", () => {
     expect(deleteStoredAssignment).not.toHaveBeenCalled();
   });
 
+  it.each([{ role: UserRoles.ADMIN }, { role: UserRoles.APPROVER }])(
+    "allows reads and writes for %s",
+    async ({ role }) => {
+      vi.mocked(authenticatedUser).mockResolvedValue({ ...user, role });
+      expect((await putNotificationAssignment(event())).statusCode).toBe(200);
+      expect((await fetchNotificationAssignments(event())).statusCode).toBe(
+        200
+      );
+      expect(putStoredAssignment).toHaveBeenCalled();
+      expect(scanNotificationAssignments).toHaveBeenCalled();
+      expect(
+        (await deleteNotificationAssignment(deleteEvent())).statusCode
+      ).toBe(200);
+      expect(deleteStoredAssignment).toHaveBeenCalled();
+    }
+  );
+
   it("denies unauthenticated requests", async () => {
     vi.mocked(authenticatedUser).mockResolvedValue(undefined);
     expect((await putNotificationAssignment(event())).statusCode).toBe(401);
