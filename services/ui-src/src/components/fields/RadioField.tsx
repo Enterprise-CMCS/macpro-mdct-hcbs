@@ -103,8 +103,13 @@ const hintTextColor = (clickAction?: string) => {
 
 export const RadioField = (props: PageElementProps<RadioTemplate>) => {
   const radio = props.element;
-  const { clearMeasure, changeDeliveryMethods, currentPageId, report } =
-    useStore();
+  const {
+    clearMeasure,
+    changeDeliveryMethods,
+    clearHiddenElements,
+    currentPageId,
+    report,
+  } = useStore();
   const { autosave } = useContext(ReportAutosaveContext);
 
   const initialDisplayValue = formatChoices(
@@ -171,6 +176,10 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
     }
 
     switch (radio.clickAction) {
+      case "clearHiddenElements":
+        clearHiddenElements(currentPageId, radio.id);
+        autosave();
+        return;
       case "qmReportingChange":
         if (value === "no") {
           clearMeasure(currentPageId, { [radio.id]: value });
