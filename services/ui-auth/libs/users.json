@@ -24,7 +24,6 @@
       }
     ]
   },
-
   {
     "username": "borep@test.com",
     "attributes": [
@@ -204,7 +203,7 @@
       },
       {
         "Name": "custom:cms_roles",
-        "Value": "mdcthcbs-appr"
+        "Value": "mdcthcbs-approver"
       },
       {
         "Name": "custom:cms_state",

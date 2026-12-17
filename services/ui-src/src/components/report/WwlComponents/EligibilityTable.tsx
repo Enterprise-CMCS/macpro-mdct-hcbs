@@ -8,7 +8,6 @@ import {
   Thead,
   Tr,
   Text,
-  Link,
   Image,
   Modal,
   ModalContent,
@@ -163,7 +162,7 @@ export const EligibilityTableElement = (
         </Td>
         <Td>
           <Button
-            as={Link}
+            type="button"
             variant={"outline"}
             aria-label={`${disabled ? "View" : "Edit"} ${eligibility.title}`}
             onClick={() => {
@@ -197,7 +196,7 @@ export const EligibilityTableElement = (
         </TableCaption>
         <Thead>
           <Tr>
-            <Th>Other Eligibility</Th>
+            <Th colSpan={3}>Other Eligibility</Th>
           </Tr>
         </Thead>
         <Tbody>{rows}</Tbody>
@@ -217,7 +216,7 @@ export const EligibilityTableElement = (
       <Modal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>{modalMode} other eligibility</ModalHeader>
+          <ModalHeader as="h1">{modalMode} other eligibility</ModalHeader>
           <Button
             className="close"
             leftIcon={<Image src={closeIcon} alt="Close" />}
