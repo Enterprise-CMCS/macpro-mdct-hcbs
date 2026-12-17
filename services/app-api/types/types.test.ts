@@ -10,7 +10,7 @@ describe("type utilities", () => {
   describe("isUserRole", () => {
     it.each([
       "mdcthcbs-bor",
-      "mdcthcbs-appr",
+      "mdcthcbs-approver",
       "mdcthcbs-cms-reviewer",
       "mdcthcbs-hd",
       "mdcthcbs-internal-user",

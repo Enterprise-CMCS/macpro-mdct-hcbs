@@ -16,7 +16,6 @@ import {
   VisuallyHidden,
 } from "@chakra-ui/react";
 import { postSubmitReport, useStore } from "utils";
-import editIconPrimary from "assets/icons/edit/icon_edit_primary.svg";
 import lookupIconPrimary from "assets/icons/search/icon_search_primary.svg";
 import { TableStatusIcon } from "components/tables/TableStatusIcon";
 import { reportBasePath } from "utils/other/routing";
@@ -70,7 +69,6 @@ export const StatusTableElement = () => {
         <Td>
           <Button
             variant="outline"
-            leftIcon={<Image src={editIconPrimary} />}
             aria-label={`Edit ${section.navTitle}`}
             onClick={() => handleEditClick(section.id)}
           >
