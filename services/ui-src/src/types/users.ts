@@ -3,7 +3,7 @@
 // TODO: Finalize with IDM
 export enum UserRoles {
   ADMIN = "mdcthcbs-bor", // "MDCT HCBS Business Owner Representative"
-  APPROVER = "mdcthcbs-appr", // "MDCT HCBS Approver"
+  APPROVER = "mdcthcbs-approver", // "MDCT HCBS Approver"
   CMS_REVIEWER = "mdcthcbs-cms-reviewer", // "CMS Reviewer"
   HELP_DESK = "mdcthcbs-hd", // "MDCT HCBS Help Desk"
   INTERNAL = "mdcthcbs-internal-user", // "MDCT HCBS Internal User"
