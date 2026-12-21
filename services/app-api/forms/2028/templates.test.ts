@@ -273,3 +273,37 @@ describe("IMA Investigation Referrals", () => {
     }
   });
 });
+
+describe("IMA non-compliant radio warnings", () => {
+  const electronicInfoPage = imaReportTemplate.pages.find(
+    ({ id }) => id === "electronic-info-system"
+  )!;
+  const infoSystemQuestion = electronicInfoPage.elements!.find(
+    ({ id }) => id === "info-systems-question-1"
+  ) as RadioTemplate;
+  const securityComplianceQuestion = infoSystemQuestion.choices
+    .find(({ value }) => value === "yes")!
+    .checkedChildren!.find(
+      ({ id }) => id === "info-systems-question-1-security-compliance"
+    ) as RadioTemplate;
+  const separateInvestigationsPage = imaReportTemplate.pages.find(
+    ({ id }) => id === "separate-investigations"
+  )!;
+  const separateInvestigationsQuestion =
+    separateInvestigationsPage.elements!.find(
+      ({ id }) => id === "separate-investigations-question-1"
+    ) as RadioTemplate;
+
+  it("uses warning treatment for every radio that marks No as non-compliant", () => {
+    for (const question of [
+      infoSystemQuestion,
+      securityComplianceQuestion,
+      separateInvestigationsQuestion,
+    ]) {
+      expect(question).toMatchObject({
+        nonCompliantOn: "no",
+        nonCompliantVariant: "warning",
+      });
+    }
+  });
+});

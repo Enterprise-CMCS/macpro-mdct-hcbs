@@ -279,6 +279,7 @@ const radioTemplateSchema = object().shape({
   clickAction: string().notRequired(),
   hideCondition: hideConditionSchema,
   nonCompliantOn: string().notRequired(),
+  nonCompliantVariant: string().oneOf(["warning"]).notRequired(),
 });
 
 const checkboxTemplateSchema = object().shape({

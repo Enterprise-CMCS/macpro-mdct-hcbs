@@ -10,6 +10,7 @@ import { useElementIsHidden } from "utils/state/hooks/useElementIsHidden";
 import { ReportAutosaveContext } from "components/report/ReportAutosaveProvider";
 import { Modal } from "components";
 import errorIcon from "assets/icons/status/icon_status_alert.svg";
+import warningIcon from "assets/icons/alert/icon_warning_brown.svg";
 
 const clearNestedAnswers = <T extends PageElement>(element: T): T => {
   const cleared = { ...element } as T;
@@ -196,6 +197,10 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
   const labelText = radio.label ? parseHtml(radio.label) : "";
   const showNonCompliantMessage =
     radio.answer !== undefined && radio.answer === radio.nonCompliantOn;
+  const isNonCompliantWarning = radio.nonCompliantVariant === "warning";
+  const nonCompliantColor = isNonCompliantWarning
+    ? "palette.warn_darkest"
+    : "palette.error";
 
   const parsedHint = (
     // This is as="span" because it is inside a CMSDS Hint, which is a <p>.
@@ -208,11 +213,15 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
           display="inline-flex"
           alignItems="center"
           gap="0.25rem"
-          color="palette.error"
+          color={nonCompliantColor}
           marginTop="0.25rem"
         >
-          <Image src={errorIcon} alt="" boxSize="1rem" />
-          <Text as="span" color="palette.error" fontSize="body_sm">
+          <Image
+            src={isNonCompliantWarning ? warningIcon : errorIcon}
+            alt=""
+            boxSize="1rem"
+          />
+          <Text as="span" color={nonCompliantColor} fontSize="body_sm">
             Not compliant.
           </Text>
         </Box>

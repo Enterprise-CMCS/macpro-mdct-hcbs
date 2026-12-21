@@ -245,6 +245,7 @@ export const imaReportTemplate: ReportBase = {
             "Does this IM system use an information system that matches that definition?",
           required: true,
           nonCompliantOn: "no",
+          nonCompliantVariant: "warning",
           choices: [
             {
               label: "Yes",
@@ -257,6 +258,7 @@ export const imaReportTemplate: ReportBase = {
                     'Does this IM system comply with the security and privacy provisions described in <a href="https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C" class="parsed-html-link" target="_blank" rel="noopener noreferrer">45 CFR part 164</a>&nbsp;?',
                   required: true,
                   nonCompliantOn: "no",
+                  nonCompliantVariant: "warning",
                   choices: [
                     {
                       label: "Yes",
@@ -752,6 +754,7 @@ export const imaReportTemplate: ReportBase = {
             "If the investigating entity fails to report a resolution within the state-specified timeframe, does the state conduct its own separate investigation of the critical incident report?",
           required: true,
           nonCompliantOn: "no",
+          nonCompliantVariant: "warning",
           choices: [
             {
               label: "Yes",

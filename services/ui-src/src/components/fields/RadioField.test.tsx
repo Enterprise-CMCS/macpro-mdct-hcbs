@@ -298,5 +298,28 @@ describe("<RadioField />", () => {
     expect(screen.getByText("Not compliant.")).toBeVisible();
   });
 
+  it("should show non-compliance as a warning when configured", () => {
+    const warningElement: RadioTemplate = {
+      ...mockRadioElement,
+      answer: "no",
+      nonCompliantOn: "no",
+      nonCompliantVariant: "warning",
+      choices: [
+        { label: "Yes", value: "yes" },
+        { label: "No", value: "no" },
+      ],
+    };
+
+    render(<RadioField element={warningElement} updateElement={updateSpy} />);
+
+    const message = screen.getByText("Not compliant.");
+    expect(message).toBeVisible();
+    expect(
+      decodeURIComponent(
+        message.previousElementSibling?.getAttribute("src") ?? ""
+      )
+    ).toContain("#7c6210");
+  });
+
   testA11y(RadioFieldComponent);
 });
