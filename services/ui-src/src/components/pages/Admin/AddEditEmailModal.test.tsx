@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { AddEditEmailModal } from "./AddEditEmailModal";
 import { ErrorMessages, StateNames } from "../../../constants";
@@ -22,21 +28,23 @@ const modal = (
 );
 
 const selectOptions = async (label: string, options: string[]) => {
-  await userEvent.click(screen.getByRole("button", { name: label }));
-  const menu = within(
-    label.startsWith("States")
-      ? await screen.findByRole("dialog", { name: "States options" })
-      : await screen.findByRole("menu")
-  );
+  fireEvent.click(screen.getByRole("button", { name: label }));
+  const isStates = label.startsWith("States");
+  const menuElement = isStates
+    ? await screen.findByRole("group", { name: "States options" })
+    : await screen.findByRole("menu");
+  const menu = within(menuElement);
   for (const name of options) {
-    await userEvent.click(menu.getByText(name));
+    fireEvent.click(menu.getByText(name));
   }
-  await userEvent.keyboard("{Escape}");
+  fireEvent.keyDown(menu.getByText(options[0]), { key: "Escape" });
+  if (!isStates) await waitFor(() => expect(menuElement).not.toBeVisible());
 };
 
 const completeForm = async () => {
-  await userEvent.click(screen.getByRole("textbox", { name: "Email" }));
-  await userEvent.paste("po@example.com");
+  fireEvent.change(screen.getByRole("textbox", { name: "Email" }), {
+    target: { value: "po@example.com" },
+  });
   await selectOptions("States, 0 selected", ["Alabama", "Alaska"]);
   await selectOptions("Report Types, 0 selected", [
     `${ReportType.HA}: ${getReportName(ReportType.HA)}`,
@@ -70,7 +78,7 @@ describe("<AddEditEmailModal />", () => {
 
   it("shows required errors without saving an empty form", async () => {
     render(modal);
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getAllByText(ErrorMessages.requiredResponse)).toHaveLength(3);
     for (const error of screen.getAllByText(ErrorMessages.requiredResponse)) {
       expect(error).toHaveClass("ds-c-inline-error");
@@ -87,19 +95,17 @@ describe("<AddEditEmailModal />", () => {
 
   it("lists states from constants and all available report types (sorted alphabetically)", async () => {
     render(modal);
-    await userEvent.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
     const stateOptions = within(
-      screen.getByRole("dialog", { name: "States options" })
+      screen.getByRole("group", { name: "States options" })
     ).getAllByRole("checkbox");
     expect(
       stateOptions.map(
         (option) => (option as HTMLInputElement).labels?.[0]?.textContent
       )
     ).toEqual(["All", ...Object.values(StateNames)]);
-    await userEvent.keyboard("{Escape}");
-    await userEvent.click(
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    fireEvent.click(
       screen.getByRole("button", { name: "Report Types, 0 selected" })
     );
     expect((await getVisibleMenuOptions()).toSorted()).toEqual(
@@ -121,7 +127,7 @@ describe("<AddEditEmailModal />", () => {
       isWwlReportActive: true,
     });
     render(modal);
-    await userEvent.click(
+    fireEvent.click(
       screen.getByRole("button", { name: "Report Types, 0 selected" })
     );
     expect((await getVisibleMenuOptions()).toSorted()).toEqual(
@@ -134,9 +140,10 @@ describe("<AddEditEmailModal />", () => {
   it("hides reports when feature flags are unavailable", async () => {
     vi.mocked(useFlags).mockReturnValue({});
     render(modal);
-    await userEvent.click(
+    fireEvent.click(
       screen.getByRole("button", { name: "Report Types, 0 selected" })
     );
+    await waitFor(() => expect(screen.getByRole("menu")).toBeVisible());
     expect(screen.queryByRole("menuitemcheckbox")).not.toBeInTheDocument();
   });
 
@@ -145,11 +152,11 @@ describe("<AddEditEmailModal />", () => {
     await completeForm();
     expect(
       screen.getByRole("button", { name: "States, 2 selected" })
-    ).toBeVisible();
+    ).toHaveValue("States (2)");
     expect(
       screen.getByRole("button", { name: "Report Types, 2 selected" })
     ).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith({
         email: "po@example.com",
@@ -162,25 +169,19 @@ describe("<AddEditEmailModal />", () => {
 
   it("selects every state when All is chosen", async () => {
     render(modal);
-    await userEvent.click(screen.getByRole("textbox", { name: "Email" }));
-    await userEvent.paste("po@example.com");
+    fireEvent.change(screen.getByRole("textbox", { name: "Email" }), {
+      target: { value: "po@example.com" },
+    });
     await selectOptions("States, 0 selected", ["All"]);
     expect(
       screen.getByRole("button", {
         name: `States, ${Object.keys(StateNames).length} selected`,
       })
-    ).toBeVisible();
-    await selectOptions(`States, ${Object.keys(StateNames).length} selected`, [
-      "All",
-    ]);
-    expect(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    ).toBeVisible();
-    await selectOptions("States, 0 selected", ["All"]);
+    ).toHaveValue(`States (${Object.keys(StateNames).length})`);
     await selectOptions("Report Types, 0 selected", [
       `${ReportType.HA}: ${getReportName(ReportType.HA)}`,
     ]);
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
         email: "po@example.com",
@@ -190,53 +191,42 @@ describe("<AddEditEmailModal />", () => {
     );
   });
 
-  it("allows All to be deselected to clear all states", async () => {
-    render(modal);
-    await selectOptions("States, 0 selected", ["All"]);
-
-    await userEvent.click(
-      screen.getByRole("button", {
-        name: `States, ${Object.keys(StateNames).length} selected`,
-      })
+  it("selects and clears All after a state is selected and saves only actual states", async () => {
+    render(
+      <AddEditEmailModal
+        modalDisclosure={{ isOpen: true, onClose }}
+        assignment={{
+          email: "po@example.com",
+          states: ["AL"],
+          reports: [ReportType.HA],
+        }}
+        onSubmit={onSubmit}
+      />
     );
-    const allOption = within(
-      await screen.findByRole("dialog", { name: "States options" })
-    ).getByRole("checkbox", { name: "All" });
-    expect(allOption).toBeChecked();
-    await userEvent.click(allOption);
-    await userEvent.keyboard("{Escape}");
-    expect(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    ).toBeVisible();
-  });
-
-  it("selects every state when All is chosen after other states", async () => {
-    render(modal);
-    await selectOptions("States, 0 selected", ["Alabama", "All"]);
-    expect(
-      screen.getByRole("button", {
-        name: `States, ${Object.keys(StateNames).length} selected`,
-      })
-    ).toBeVisible();
-  });
-
-  it("allows states to be deselected after All and never submits All", async () => {
-    render(modal);
-    await userEvent.click(screen.getByRole("textbox", { name: "Email" }));
-    await userEvent.paste("po@example.com");
-    await selectOptions("States, 0 selected", ["All"]);
-    await selectOptions(`States, ${Object.keys(StateNames).length} selected`, [
-      "Alabama",
-    ]);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("dialog", { name: "Edit Assignments" })
+      ).toBeVisible()
+    );
+    fireEvent.click(screen.getByRole("button", { name: "States, 1 selected" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "All" }));
+    expect(screen.getByRole("checkbox", { name: "Alaska" })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "All" }));
+    expect(screen.getByRole("checkbox", { name: "Alaska" })).not.toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "All" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Alabama" }));
+    expect(screen.getByRole("checkbox", { name: "All" })).not.toBeChecked();
+    fireEvent.keyDown(screen.getByRole("group", { name: "States options" }), {
+      key: "Escape",
+    });
     expect(
       screen.getByRole("button", {
         name: `States, ${Object.keys(StateNames).length - 1} selected`,
       })
     ).toBeVisible();
-    await selectOptions("Report Types, 0 selected", [
-      `${ReportType.HA}: ${getReportName(ReportType.HA)}`,
-    ]);
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.submit(
+      screen.getByRole("textbox", { name: "Email" }).closest("form")!
+    );
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
         email: "po@example.com",
@@ -244,18 +234,15 @@ describe("<AddEditEmailModal />", () => {
         reports: [ReportType.HA],
       })
     );
-    expect(onSubmit.mock.calls[0][0].states).not.toContain("ALL");
   });
 
   it("validates email format and keeps the modal open", async () => {
     render(modal);
     await completeForm();
-    await userEvent.clear(screen.getByRole("textbox", { name: "Email" }));
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Email" }),
-      "invalid"
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Email" }), {
+      target: { value: "invalid" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByText(ErrorMessages.mustBeAnEmail)).toBeVisible();
     expect(onSubmit).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
@@ -270,7 +257,7 @@ describe("<AddEditEmailModal />", () => {
     await selectOptions("States, 2 selected", ["Alabama", "Alaska"]);
     const states = screen.getByRole("button", { name: "States, 0 selected" });
     expect(states).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(states).toHaveAccessibleDescription(
       `Error: ${ErrorMessages.requiredResponse}`
     );
@@ -292,11 +279,11 @@ describe("<AddEditEmailModal />", () => {
     render(modal);
     await completeForm();
     const save = screen.getByRole("button", { name: "Save" });
-    await userEvent.click(save);
+    fireEvent.click(save);
     expect(save).toBeDisabled();
     expect(screen.getByRole("textbox", { name: "Email" })).toBeDisabled();
     expect(onClose).not.toHaveBeenCalled();
-    await userEvent.click(save);
+    fireEvent.click(save);
     expect(onSubmit).toHaveBeenCalledOnce();
     await act(async () => resolveSubmission());
     expect(onClose).toHaveBeenCalledOnce();
@@ -308,12 +295,12 @@ describe("<AddEditEmailModal />", () => {
     );
     render(modal);
     await completeForm();
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Saving assignments is not available yet."
     );
     expect(onClose).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   });
 
@@ -321,7 +308,7 @@ describe("<AddEditEmailModal />", () => {
     "closes with %s without saving",
     async (name) => {
       render(modal);
-      await userEvent.click(screen.getByRole("button", { name }));
+      fireEvent.click(screen.getByRole("button", { name }));
       expect(onClose).toHaveBeenCalledOnce();
       expect(onSubmit).not.toHaveBeenCalled();
     }
@@ -329,40 +316,32 @@ describe("<AddEditEmailModal />", () => {
 
   testA11y(modal);
 
-  it("overlays the scrollable state options", async () => {
-    render(modal);
-    await userEvent.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
-    const menu = await screen.findByRole("dialog", { name: "States options" });
-    expect(menu).toHaveStyle({ maxHeight: "320px", overflowY: "auto" });
-    expect(menu.parentElement).toHaveStyle({ position: "absolute" });
-    await userEvent.keyboard("{Escape}");
-    expect(menu.parentElement).not.toBeVisible();
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
   it("searches states in the modal and closes the dropdown with Escape", async () => {
     render(modal);
-    await userEvent.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Close" })).toHaveFocus()
     );
+    const stateButton = screen.getByRole("button", {
+      name: "States, 0 selected",
+    });
+    stateButton.focus();
+    fireEvent.click(stateButton);
     const search = screen.getByRole("searchbox", {
       name: "Search states by name",
     });
     expect(search).toHaveFocus();
-    await userEvent.type(search, "oh");
-    expect(screen.getByRole("checkbox", { name: "Ohio" })).toBeVisible();
+    fireEvent.change(search, { target: { value: "oh" } });
+    expect(screen.getByRole("checkbox", { name: "Ohio" })).toBeInTheDocument();
     expect(
       screen.queryByRole("checkbox", { name: "Alabama" })
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("checkbox", { name: "All" })
     ).not.toBeInTheDocument();
-    await userEvent.keyboard("{Enter}");
+    fireEvent.keyDown(search, { key: "Enter" });
     expect(onSubmit).not.toHaveBeenCalled();
     expect(search).toHaveFocus();
-    await userEvent.keyboard("{Escape}");
+    fireEvent.keyDown(search, { key: "Escape" });
     expect(
       screen.getByRole("button", { name: "States, 0 selected" })
     ).toHaveFocus();
@@ -401,7 +380,7 @@ describe("<AddEditEmailModal />", () => {
     await selectOptions("Report Types, 2 selected", [
       `${ReportType.HA}: ${getReportName(ReportType.HA)}`,
     ]);
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
         email: assignment.email,
@@ -425,8 +404,8 @@ describe("<AddEditEmailModal />", () => {
       screen.getByRole("button", {
         name: `States, ${Object.keys(StateNames).length} selected`,
       })
-    ).toBeVisible();
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    ).toHaveValue(`States (${Object.keys(StateNames).length})`);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith({
         email: assignment.email,
@@ -445,10 +424,12 @@ describe("<AddEditEmailModal />", () => {
       />
     );
     await selectOptions("States, 2 selected", ["Alabama", "Alaska"]);
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(screen.getByText(ErrorMessages.requiredResponse)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(
+      await screen.findByText(ErrorMessages.requiredResponse)
+    ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

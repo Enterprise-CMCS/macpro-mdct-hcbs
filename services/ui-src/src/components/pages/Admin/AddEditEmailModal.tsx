@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import {
+  Box,
   Button,
   Flex,
   FormControl,
@@ -17,16 +18,14 @@ import { InlineError, TextField } from "@cmsgov/design-system";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { Modal } from "components";
 import { reportOptions } from "components/forms/AdminDashSelector";
-import { ErrorMessages, StateNames } from "../../../constants";
+import { ErrorMessages, StateOptions } from "../../../constants";
 import { getReportName, ReportType } from "types/report";
 import { MultiSelect as CheckboxMultiSelect } from "components/forms/MultiSelect";
 import { NotificationAssignment } from "types/notification";
 import { isStateAbbr } from "types/other";
 import { isEmail } from "utils/validation/inputValidation";
 
-const stateOptions = Object.keys(StateNames)
-  .filter(isStateAbbr)
-  .map((value) => ({ value, label: StateNames[value] }));
+const stateOptions = [{ value: "all", label: "All" }, ...StateOptions];
 
 type Props = {
   modalDisclosure: { isOpen: boolean; onClose: () => void };
@@ -212,19 +211,33 @@ export const AddEditEmailModal = ({
             setErrors((previous) => ({ ...previous, email: "" }));
           }}
         />
-        <CheckboxMultiSelect
-          label="States"
-          options={stateOptions}
-          selectAll
-          required
-          values={states}
-          error={errors.states}
-          disabled={submitting}
-          onChange={(selected) => {
-            setStates(selected);
-            setErrors((previous) => ({ ...previous, states: "" }));
-          }}
-        />
+        <Box sx={{ ".ds-c-label": { fontWeight: "bold" } }}>
+          <CheckboxMultiSelect
+            label="States"
+            countLabel="States"
+            placeholder="Search states"
+            options={stateOptions}
+            values={
+              states.length === StateOptions.length
+                ? [...states, "all"]
+                : states
+            }
+            errorMessage={errors.states}
+            disabled={submitting}
+            onChange={(selected) => {
+              const allSelected = states.length === StateOptions.length;
+              const selectedStates = selected.filter(isStateAbbr);
+              if (!allSelected && selected.includes("all")) {
+                setStates(StateOptions.map(({ value }) => value));
+              } else if (allSelected && !selected.includes("all")) {
+                setStates([]);
+              } else {
+                setStates(selectedStates);
+              }
+              setErrors((previous) => ({ ...previous, states: "" }));
+            }}
+          />
+        </Box>
         <MultiSelect
           label="Report Types"
           options={availableReports.map((value) => ({

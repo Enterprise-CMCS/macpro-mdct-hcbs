@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { NotificationsPage } from "./NotificationsPage";
 import { StateNames } from "../../../constants";
@@ -33,7 +39,6 @@ describe("<NotificationsPage />", () => {
   });
 
   it("renders the notification assignment guidance", async () => {
-    const user = userEvent.setup();
     render(<NotificationsPage />);
 
     expect(
@@ -45,7 +50,7 @@ describe("<NotificationsPage />", () => {
       })
     ).toBeVisible();
 
-    await user.click(
+    fireEvent.click(
       screen.getByRole("button", { name: "Notification Assignments" })
     );
     await waitFor(() =>
@@ -81,13 +86,11 @@ describe("<NotificationsPage />", () => {
   });
 
   it("lists states from constants in the state filter", async () => {
-    const user = userEvent.setup();
     render(<NotificationsPage />);
-    await user.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
+    await screen.findByRole("table");
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
     const options = within(
-      screen.getByRole("dialog", { name: "States options" })
+      screen.getByRole("group", { name: "States options" })
     ).getAllByRole("checkbox");
     expect(
       options.map(
@@ -97,31 +100,28 @@ describe("<NotificationsPage />", () => {
   });
 
   it("focuses the state search and filters options without losing selections", async () => {
-    const user = userEvent.setup();
     render(<NotificationsPage />);
-    await user.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
+    await screen.findByRole("table");
+    const button = screen.getByRole("button", { name: "States, 0 selected" });
+    button.focus();
+    fireEvent.click(button);
     const search = screen.getByRole("searchbox", {
       name: "Search states by name",
     });
     expect(search).toHaveFocus();
     expect(search).toHaveClass("ds-c-field");
-    await user.type(search, "ala");
+    fireEvent.change(search, { target: { value: "ala" } });
     expect(screen.getByRole("checkbox", { name: "Alabama" })).toBeVisible();
     expect(screen.getByRole("checkbox", { name: "Alaska" })).toBeVisible();
     expect(
       screen.queryByRole("checkbox", { name: "Ohio" })
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("checkbox", { name: "Alabama" }));
-    await user.click(search);
-    await user.clear(search);
-    await user.type(search, "oh");
-    await user.click(screen.getByRole("checkbox", { name: "Ohio" }));
-    await user.keyboard("{Escape}");
-    await user.click(
-      screen.getByRole("button", { name: "States, 2 selected" })
-    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "Alabama" }));
+    fireEvent.click(search);
+    fireEvent.change(search, { target: { value: "oh" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ohio" }));
+    fireEvent.keyDown(search, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "States, 2 selected" }));
     expect(
       screen.getByRole("searchbox", { name: "Search states by name" })
     ).toHaveValue("");
@@ -136,9 +136,9 @@ describe("<NotificationsPage />", () => {
       isQipReportActive: true,
       isHaReportActive: true,
     });
-    const user = userEvent.setup();
     render(<NotificationsPage />);
-    await user.click(
+    await screen.findByRole("table");
+    fireEvent.click(
       screen.getByRole("button", { name: "- Select an option - Report Types" })
     );
     for (const type of [ReportType.QMS, ReportType.QIP, ReportType.HA]) {
@@ -163,17 +163,15 @@ describe("<NotificationsPage />", () => {
   });
 
   it("selects filters and clears both selections", async () => {
-    const user = userEvent.setup();
     render(<NotificationsPage disabled />);
-    await user.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
-    await user.click(screen.getByRole("checkbox", { name: "Alabama" }));
+    await screen.findByRole("table");
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Alabama" }));
     expect(screen.getByRole("checkbox", { name: "Alabama" })).toBeChecked();
-    await user.click(
+    fireEvent.click(
       screen.getByRole("button", { name: "- Select an option - Report Types" })
     );
-    await user.click(
+    fireEvent.click(
       screen.getByRole("option", { name: "HA: HCBS Access Report" })
     );
     expect(
@@ -182,7 +180,7 @@ describe("<NotificationsPage />", () => {
     expect(
       screen.getByRole("button", { name: "Remove HA filter" })
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Clear Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }));
     expect(screen.queryByLabelText("Selected filters")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "States, 0 selected" })
@@ -190,9 +188,7 @@ describe("<NotificationsPage />", () => {
     expect(
       screen.getByRole("button", { name: "- Select an option - Report Types" })
     ).toHaveTextContent("- Select an option -");
-    await user.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
     expect(screen.getByRole("checkbox", { name: "Alabama" })).not.toBeChecked();
   });
 
@@ -202,27 +198,25 @@ describe("<NotificationsPage />", () => {
       isHaReportActive: true,
       isQipReportActive: true,
     });
-    const user = userEvent.setup();
     render(<NotificationsPage />);
-    await user.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
-    await user.click(screen.getByLabelText("Alaska"));
-    await user.click(screen.getByLabelText("North Carolina"));
+    await screen.findByRole("table");
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
+    fireEvent.click(screen.getByLabelText("Alaska"));
+    fireEvent.click(screen.getByLabelText("North Carolina"));
     expect(screen.getByLabelText("Alaska")).toBeChecked();
-    await user.click(screen.getByLabelText("Alaska"));
+    fireEvent.click(screen.getByLabelText("Alaska"));
     expect(screen.getByLabelText("Alaska")).not.toBeChecked();
-    await user.click(screen.getByLabelText("Alaska"));
+    fireEvent.click(screen.getByLabelText("Alaska"));
     for (const report of [
       "HA: HCBS Access Report",
       "QIP: QMS Quality Improvement Plans",
     ]) {
-      await user.click(
+      fireEvent.click(
         screen.getByRole("button", {
           name: "- Select an option - Report Types",
         })
       );
-      await user.click(screen.getByRole("option", { name: report }));
+      fireEvent.click(screen.getByRole("option", { name: report }));
       expect(
         screen.getByRole("button", {
           name: "- Select an option - Report Types",
@@ -232,15 +226,13 @@ describe("<NotificationsPage />", () => {
     expect(
       screen.getByRole("button", { name: "Remove Alaska filter" })
     ).toBeVisible();
-    await user.click(
+    fireEvent.click(
       screen.getByRole("button", { name: "Remove Alaska filter" })
     );
-    await user.click(
-      screen.getByRole("button", { name: "States, 1 selected" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "States, 1 selected" }));
     expect(screen.getByLabelText("Alaska")).not.toBeChecked();
-    await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: "Remove QIP filter" }));
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Remove QIP filter" }));
     expect(
       screen.queryByRole("button", { name: "Remove Alaska filter" })
     ).not.toBeInTheDocument();
@@ -253,12 +245,11 @@ describe("<NotificationsPage />", () => {
     expect(
       screen.getByRole("button", { name: "Remove HA filter" })
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Clear Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }));
     expect(screen.queryByLabelText("Selected filters")).not.toBeInTheDocument();
   }, 15000);
 
   it("matches multi-state assignments when combining state and report filters", async () => {
-    const user = userEvent.setup();
     const assignments: NotificationAssignment[] = [
       { email: "ha@example.com", states: ["AL"], reports: [ReportType.HA] },
       {
@@ -276,20 +267,18 @@ describe("<NotificationsPage />", () => {
     });
     render(<NotificationsPage />);
     await screen.findByRole("cell", { name: "multi@example.com" });
-    await user.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
-    await user.click(screen.getByLabelText("Ohio"));
-    await user.click(
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
+    fireEvent.click(screen.getByLabelText("Ohio"));
+    fireEvent.click(
       screen.getByRole("button", { name: "- Select an option - Report Types" })
     );
-    await user.click(
+    fireEvent.click(
       screen.getByRole("option", { name: "QIP: QMS Quality Improvement Plans" })
     );
     expect(screen.getByText("multi@example.com")).toBeVisible();
     expect(screen.queryByText("ha@example.com")).not.toBeInTheDocument();
     expect(screen.queryByText("ohio@example.com")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Clear Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }));
     expect(screen.queryByLabelText("Selected filters")).not.toBeInTheDocument();
     for (const { email } of assignments) {
       expect(screen.getByText(email)).toBeVisible();
@@ -297,30 +286,31 @@ describe("<NotificationsPage />", () => {
   }, 15000);
 
   it("opens the modal and resets the form after canceling", async () => {
-    const user = userEvent.setup();
     render(<NotificationsPage />);
-
-    await user.click(screen.getByRole("button", { name: "Add email" }));
-    expect(screen.getByRole("dialog", { name: "Add Email" })).toBeVisible();
-    await user.type(
-      screen.getByRole("textbox", { name: "Email" }),
-      "po@example.com"
+    const addEmail = screen.getByRole("button", { name: "Add email" });
+    await waitFor(() => expect(addEmail).toBeEnabled());
+    fireEvent.click(addEmail);
+    await waitFor(() =>
+      expect(screen.getByRole("dialog", { name: "Add Email" })).toBeVisible()
     );
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Email" }), {
+      target: { value: "po@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
-    await user.click(screen.getByRole("button", { name: "Add email" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add email" }));
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("");
   });
 
-  it("disables Add email for a read-only page", () => {
+  it("disables Add email for a read-only page", async () => {
     render(<NotificationsPage disabled />);
+    await screen.findByRole("table");
     expect(screen.getByRole("button", { name: "Add email" })).toBeDisabled();
   });
 
   it("filters assignments by any selected state and report, and clears the filters", async () => {
-    const user = userEvent.setup();
     const assignments: NotificationAssignment[] = [
       {
         email: "alabama@example.com",
@@ -334,29 +324,27 @@ describe("<NotificationsPage />", () => {
     vi.mocked(getNotificationAssignments).mockResolvedValue(assignments);
     render(<NotificationsPage />);
     await screen.findByRole("cell", { name: "alabama@example.com" });
-    await user.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
     for (const state of ["Alabama", "Alaska"]) {
-      await user.click(screen.getByRole("checkbox", { name: state }));
+      fireEvent.click(screen.getByRole("checkbox", { name: state }));
     }
     expect(screen.queryByText("ohio@example.com")).not.toBeInTheDocument();
     expect(screen.getByText("qip@example.com")).toBeVisible();
-    await user.click(
+    fireEvent.click(
       screen.getByRole("button", { name: "- Select an option - Report Types" })
     );
-    await user.click(
+    fireEvent.click(
       screen.getByRole("option", { name: "HA: HCBS Access Report" })
     );
     expect(screen.getByText("alabama@example.com")).toBeVisible();
     expect(screen.getByText("alaska@example.com")).toBeVisible();
     expect(screen.queryByText("qip@example.com")).not.toBeInTheDocument();
-    await user.click(
+    fireEvent.click(
       screen.getByRole("button", { name: "Remove Alabama filter" })
     );
     expect(screen.queryByText("alabama@example.com")).not.toBeInTheDocument();
     expect(screen.getByText("alaska@example.com")).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Clear Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }));
     for (const { email } of assignments) {
       expect(screen.getByText(email)).toBeVisible();
     }
@@ -379,7 +367,6 @@ describe("<NotificationsPage />", () => {
   });
 
   it("deletes an assignment and removes it from the table", async () => {
-    const user = userEvent.setup();
     const assignments: NotificationAssignment[] = [
       { email: "alpha@example.com", states: ["AL"], reports: [ReportType.HA] },
       { email: "beta@example.com", states: ["AK"], reports: [ReportType.HA] },
@@ -387,7 +374,7 @@ describe("<NotificationsPage />", () => {
     vi.mocked(getNotificationAssignments).mockResolvedValue(assignments);
     vi.mocked(deleteNotificationAssignment).mockResolvedValue(undefined);
     render(<NotificationsPage />);
-    await user.click(
+    fireEvent.click(
       await screen.findByRole("button", { name: "Delete alpha@example.com" })
     );
     expect(deleteNotificationAssignment).toHaveBeenCalledWith(
@@ -400,7 +387,6 @@ describe("<NotificationsPage />", () => {
   });
 
   it("shows a spinner on the Delete button while deleting", async () => {
-    const user = userEvent.setup();
     let finishDelete: () => void = () => {};
     vi.mocked(getNotificationAssignments).mockResolvedValue([
       { email: "po@example.com", states: ["AL"], reports: [ReportType.HA] },
@@ -411,7 +397,7 @@ describe("<NotificationsPage />", () => {
       })
     );
     render(<NotificationsPage />);
-    await user.click(
+    fireEvent.click(
       await screen.findByRole("button", { name: "Delete po@example.com" })
     );
     const deleteButton = screen.getByRole("button", {
@@ -426,7 +412,6 @@ describe("<NotificationsPage />", () => {
   });
 
   it("keeps the row and displays an error when delete fails", async () => {
-    const user = userEvent.setup();
     const assignment: NotificationAssignment = {
       email: "po@example.com",
       states: ["AL"],
@@ -437,7 +422,7 @@ describe("<NotificationsPage />", () => {
       new Error("This assignment no longer exists.")
     );
     render(<NotificationsPage />);
-    await user.click(
+    fireEvent.click(
       await screen.findByRole("button", { name: "Delete po@example.com" })
     );
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -445,7 +430,7 @@ describe("<NotificationsPage />", () => {
     );
     expect(screen.getByRole("cell", { name: assignment.email })).toBeVisible();
     vi.mocked(deleteNotificationAssignment).mockResolvedValue(undefined);
-    await user.click(
+    fireEvent.click(
       screen.getByRole("button", { name: "Delete po@example.com" })
     );
     await waitFor(() =>
@@ -455,31 +440,59 @@ describe("<NotificationsPage />", () => {
   });
 
   const fillAssignment = async () => {
-    const user = userEvent.setup();
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Add email" })).toBeEnabled()
     );
-    await user.click(screen.getByRole("button", { name: "Add email" }));
-    await user.type(
-      screen.getByRole("textbox", { name: "Email" }),
-      "po@example.com"
-    );
-    await user.click(
-      screen.getByRole("button", { name: "States, 0 selected" })
-    );
-    await user.click(await screen.findByRole("checkbox", { name: "Alabama" }));
-    await user.keyboard("{Escape}");
-    await user.click(
+    fireEvent.click(screen.getByRole("button", { name: "Add email" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Email" }), {
+      target: { value: "po@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Alabama" }));
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    fireEvent.click(
       screen.getByRole("button", { name: "Report Types, 0 selected" })
     );
-    await user.click(
+    fireEvent.click(
       await screen.findByRole("menuitemcheckbox", {
         name: "HA: HCBS Access Report",
       })
     );
-    await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    });
   };
+
+  it("keeps the page and modal state selectors independent", async () => {
+    render(<NotificationsPage />);
+    fireEvent.click(screen.getByRole("button", { name: "States, 0 selected" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Alaska" }));
+    fireEvent.keyDown(screen.getByRole("group", { name: "States options" }), {
+      key: "Escape",
+    });
+    const addEmail = await screen.findByRole("button", { name: "Add email" });
+    await waitFor(() => expect(addEmail).toBeEnabled());
+    fireEvent.click(addEmail);
+
+    const dialog = within(screen.getByRole("dialog", { name: "Add Email" }));
+    fireEvent.click(dialog.getByRole("button", { name: "States, 0 selected" }));
+    fireEvent.click(dialog.getByRole("checkbox", { name: "Alabama" }));
+    fireEvent.click(dialog.getByRole("checkbox", { name: "Ohio" }));
+    expect(dialog.getByRole("checkbox", { name: "Alabama" })).toBeChecked();
+    expect(dialog.getByRole("checkbox", { name: "Ohio" })).toBeChecked();
+    fireEvent.keyDown(dialog.getByRole("group", { name: "States options" }), {
+      key: "Escape",
+    });
+    expect(
+      dialog.getByRole("button", { name: "States, 2 selected" })
+    ).toHaveValue("States (2)");
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "States, 1 selected" }));
+    expect(screen.getByRole("checkbox", { name: "Alaska" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Alabama" })).not.toBeChecked();
+  });
 
   it("saves an assignment to the API, updates the table, and loads it after remounting", async () => {
     const assignment: NotificationAssignment = {
@@ -503,6 +516,11 @@ describe("<NotificationsPage />", () => {
     expect(
       await screen.findByRole("cell", { name: assignment.email })
     ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Loading notification assignments")
+      ).not.toBeInTheDocument()
+    );
     expect(getNotificationAssignments).toHaveBeenCalledTimes(2);
   }, 15000);
 
@@ -518,6 +536,9 @@ describe("<NotificationsPage />", () => {
     await fillAssignment();
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Use Edit to update it."
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled()
     );
     expect(screen.getByRole("dialog", { name: "Add Email" })).toBeVisible();
     expect(putNotificationAssignment).not.toHaveBeenCalled();
@@ -550,13 +571,12 @@ describe("<NotificationsPage />", () => {
       "Unable to load."
     );
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByRole("table")).toBeVisible();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("opens Edit with existing data, saves updates, and resets when adding", async () => {
-    const user = userEvent.setup();
     const assignment: NotificationAssignment = {
       email: "po@example.com",
       states: ["AL"],
@@ -571,31 +591,33 @@ describe("<NotificationsPage />", () => {
       new Error("Update failed.")
     );
     render(<NotificationsPage />);
-    await user.click(
+    fireEvent.click(
       await screen.findByRole("button", { name: "Edit po@example.com" })
     );
-    expect(
-      screen.getByRole("dialog", { name: "Edit Assignments" })
-    ).toBeVisible();
-    await user.click(
-      screen.getByRole("button", { name: "States, 1 selected" })
+    await waitFor(() =>
+      expect(
+        screen.getByRole("dialog", { name: "Edit Assignments" })
+      ).toBeVisible()
     );
-    await user.click(await screen.findByRole("checkbox", { name: "Alaska" }));
-    await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "States, 1 selected" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Alaska" }));
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Update failed."
     );
     expect(screen.getByRole("dialog")).toBeVisible();
     vi.mocked(putNotificationAssignment).mockResolvedValue(updated);
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
     );
     expect(putNotificationAssignment).toHaveBeenLastCalledWith(updated);
     expect(screen.getByRole("cell", { name: "AL, AK" })).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Add email" }));
-    expect(screen.getByRole("dialog", { name: "Add Email" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Add email" }));
+    await waitFor(() =>
+      expect(screen.getByRole("dialog", { name: "Add Email" })).toBeVisible()
+    );
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("");
   });
 });

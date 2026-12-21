@@ -24,16 +24,12 @@ import { NotificationAssignment } from "types/notification";
 import { getReportName, isReportType, ReportType } from "types/report";
 import { isStateAbbr, StateAbbr } from "types/other";
 import { reportOptions } from "components/forms/AdminDashSelector";
-import { StateNames } from "../../../constants";
+import { StateNames, StateOptions } from "../../../constants";
 import {
   deleteNotificationAssignment,
   getNotificationAssignments,
   putNotificationAssignment,
 } from "utils/api/requestMethods/notificationAssignments";
-
-const stateOptions = Object.keys(StateNames)
-  .filter(isStateAbbr)
-  .map((value) => ({ value, label: StateNames[value] }));
 
 export const NotificationsPage = ({
   disabled = false,
@@ -183,9 +179,13 @@ export const NotificationsPage = ({
               <Box sx={sx.filterField}>
                 <MultiSelect
                   label="States"
-                  options={stateOptions}
+                  countLabel="States"
+                  placeholder="Search states"
+                  options={StateOptions}
                   values={selectedStates}
-                  onChange={setSelectedStates}
+                  onChange={(selected) =>
+                    setSelectedStates(selected.filter(isStateAbbr))
+                  }
                 />
               </Box>
               <Box sx={sx.filterField}>

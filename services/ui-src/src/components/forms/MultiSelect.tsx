@@ -1,210 +1,244 @@
-import { useId, useRef, useState } from "react";
-import {
-  Box,
-  Button,
-  FormControl,
-  FormLabel,
-  Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@chakra-ui/react";
+import { Box, Checkbox, Image } from "@chakra-ui/react";
+import { useEffect, useId, useRef, useState } from "react";
+import arrowIcon from "assets/icons/arrows/icon_arrow_up_black.svg";
 import { InlineError } from "@cmsgov/design-system";
-import { HiChevronDown } from "react-icons/hi";
-import { Checkbox } from "components/checkbox/Checkbox";
+import { DropdownOptions } from "types";
 
-type Props<T extends string> = {
+interface Prop {
   label: string;
-  options: { value: T; label: string }[];
-  values: T[];
-  onChange: (values: T[]) => void;
-  searchPlaceholder?: string;
-  searchLabel?: string;
-  selectAll?: boolean;
-  required?: boolean;
-  error?: string;
+  values: string[];
+  options: DropdownOptions[];
+  placeholder: string;
+  countLabel: string;
+  onChange: (item: string[]) => void;
+  errorMessage?: string;
   disabled?: boolean;
-};
+}
 
-export const MultiSelect = <T extends string>({
+export const MultiSelect = ({
   label,
-  options,
   values,
+  options,
+  countLabel,
+  placeholder,
   onChange,
-  searchPlaceholder = `Search ${label.toLowerCase()}`,
-  searchLabel = `Search ${label.toLowerCase()} by name`,
-  selectAll,
-  required,
-  error,
+  errorMessage,
   disabled,
-}: Props<T>) => {
+}: Prop) => {
   const id = useId();
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState("");
+  const multiselect = useRef<HTMLDivElement>(null);
   const returnFocus = useRef(false);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [search, setSearch] = useState<string>("");
+  const filteredValues = options.filter((option) =>
+    option.label.toLowerCase().startsWith(search)
+  );
 
   const close = () => {
-    setIsOpen(false);
     setSearch("");
+    setIsOpen(false);
   };
-  const searchText = search.toLowerCase();
-  const matchesSearch = (label: string) =>
-    label.toLowerCase().startsWith(searchText);
-  const validationProps = {
-    "aria-invalid": !!error,
-    "aria-describedby": error ? `${id}-error` : undefined,
+
+  const onClick = () => {
+    if (isOpen) {
+      returnFocus.current = true;
+      close();
+    } else {
+      setIsOpen(true);
+    }
+  };
+
+  useEffect(() => {
+    const clickOutOfBounds = (event: MouseEvent) => {
+      if (
+        event.target instanceof Node &&
+        !multiselect.current?.contains(event.target)
+      ) {
+        close();
+      }
+    };
+
+    document.addEventListener("click", clickOutOfBounds, true);
+    return () => {
+      document.removeEventListener("click", clickOutOfBounds, true);
+    };
+  }, []);
+
+  const onChecked = (selection: string) => {
+    onChange(
+      values.includes(selection)
+        ? values.filter((selected) => selected !== selection)
+        : [...values, selection]
+    );
+  };
+
+  const onSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearch(e.target.value.toLowerCase());
+  };
+
+  const counter = () => {
+    return values.filter((value) => value !== "all").length;
+  };
+
+  const field = () => {
+    return isOpen ? (
+      <input
+        autoFocus
+        className="ds-c-field"
+        type="search"
+        placeholder={placeholder}
+        onChange={onSearch}
+        value={search}
+        aria-label={`Search ${countLabel.toLowerCase()} by name`}
+        aria-invalid={!!errorMessage}
+        aria-describedby={errorMessage ? `${id}-error` : undefined}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.preventDefault();
+        }}
+        disabled={disabled}
+      />
+    ) : (
+      <input
+        ref={(input) => {
+          if (input && returnFocus.current) {
+            input.focus();
+            returnFocus.current = false;
+          }
+        }}
+        name="multi-select"
+        type="button"
+        onClick={onClick}
+        value={`${countLabel} (${counter()})`}
+        aria-label={`${countLabel}, ${counter()} selected`}
+        aria-expanded={isOpen}
+        aria-invalid={!!errorMessage}
+        aria-describedby={errorMessage ? `${id}-error` : undefined}
+        disabled={disabled}
+      />
+    );
   };
 
   return (
-    <FormControl isInvalid={!!error} isRequired={required}>
-      <FormLabel
-        id={`${id}-label`}
-        fontWeight={required ? "bold" : undefined}
-        requiredIndicator={null}
-      >
-        {label}
-      </FormLabel>
-      {error && <InlineError id={`${id}-error`}>{error}</InlineError>}
-      <Popover
-        isLazy
-        matchWidth
-        placement="bottom-start"
-        flip={false}
-        offset={[0, 0]}
-        isOpen={isOpen}
-        onOpen={() => setIsOpen(true)}
-        onClose={close}
-        autoFocus={false}
-      >
-        <PopoverTrigger>
-          {isOpen ? (
-            <Input
-              autoFocus
-              type="search"
-              variant="unstyled"
-              className="ds-c-field"
-              sx={sx.search}
-              isDisabled={disabled}
-              placeholder={searchPlaceholder}
-              aria-label={searchLabel}
-              {...validationProps}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              onClick={(event) => event.preventDefault()}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                } else if (event.key === "Escape") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  returnFocus.current = true;
-                  close();
-                }
-              }}
-            />
-          ) : (
-            <Button
-              ref={(button) => {
-                if (button && returnFocus.current) {
-                  button.focus();
-                  returnFocus.current = false;
-                }
-              }}
-              variant="unstyled"
-              className="ds-c-dropdown__button ds-c-field"
-              rightIcon={<HiChevronDown />}
-              sx={sx.trigger}
-              isDisabled={disabled}
-              aria-label={`${label}, ${values.length} selected`}
-              {...validationProps}
-            >
-              {label} ({values.length})
-            </Button>
-          )}
-        </PopoverTrigger>
-        <PopoverContent
-          as="div"
-          aria-label={`${label} options`}
-          rootProps={{ style: { zIndex: 1500 } }}
-          sx={sx.menu}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") returnFocus.current = true;
-          }}
-        >
+    <Box
+      ref={multiselect}
+      sx={sx.container}
+      onKeyDown={(event) => {
+        if (isOpen && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          returnFocus.current = true;
+          close();
+        }
+      }}
+    >
+      <Box className="ds-c-label">{label}</Box>
+      {errorMessage ? (
+        <InlineError id={`${id}-error`}>{errorMessage}</InlineError>
+      ) : null}
+      <Box position="relative">
+        <Box className="displayContainer">
+          {field()}
+          {search.length === 0 &&
+            (isOpen ? (
+              <button
+                type="button"
+                className="arrowButton"
+                aria-label={`Close ${countLabel} options`}
+                onClick={onClick}
+                disabled={disabled}
+              >
+                <Image src={arrowIcon} alt="" />
+              </button>
+            ) : (
+              <Image src={arrowIcon} className="closed" alt="" />
+            ))}
+        </Box>
+        {isOpen && (
           <Box
-            as="fieldset"
-            disabled={disabled}
-            aria-labelledby={`${id}-label`}
-            sx={sx.options}
+            className="ds-c-dropdown__menu-container"
+            role="group"
+            aria-label={`${label} options`}
           >
-            {selectAll && matchesSearch("All") && (
-              <Checkbox
-                id={`${id}-all`}
-                name={`${id}-all`}
-                label="All"
-                checked={
-                  options.length > 0 &&
-                  options.every(({ value }) => values.includes(value))
-                }
-                onCheckedChange={(checked) =>
-                  onChange(checked ? options.map(({ value }) => value) : [])
-                }
-              />
-            )}
-            {options
-              .filter((option) => matchesSearch(option.label))
-              .map(({ value, label: optionLabel }) => (
-                <Checkbox
-                  key={value}
-                  id={`${id}-option-${value}`}
-                  name={`${id}-options`}
-                  value={value}
-                  label={optionLabel}
-                  checked={values.includes(value)}
-                  onCheckedChange={(checked) =>
-                    onChange(
-                      checked
-                        ? [...values, value]
-                        : values.filter((selected) => selected !== value)
-                    )
-                  }
-                />
+            <ul className="ds-c-dropdown__menu">
+              {filteredValues.map((opt) => (
+                <li key={opt.value}>
+                  <Checkbox
+                    onChange={() => onChecked(opt.value)}
+                    isChecked={values.includes(opt.value)}
+                    isDisabled={disabled}
+                  >
+                    {opt.label}
+                  </Checkbox>
+                </li>
               ))}
+            </ul>
           </Box>
-        </PopoverContent>
-      </Popover>
-    </FormControl>
+        )}
+      </Box>
+    </Box>
   );
 };
 
 const sx = {
-  trigger: {
-    width: "100%",
-    padding: "spacer1",
-  },
-  search: {
-    height: "2.5rem",
-    padding: "spacer1",
-    _placeholder: { color: "inherit", opacity: 1 },
-  },
-  menu: {
-    width: "100%",
-    maxHeight: "320px",
-    overflowY: "auto",
-    marginTop: "-2px",
-    padding: "0 1rem",
-    border: "2px solid var(--text-input__border-color)",
-    borderTop: 0,
-    borderRadius: "0 0 3px 3px",
-  },
-  options: {
-    "--choice__size": "24px",
-    "--choice-label__top-offset": "0px",
+  container: {
+    position: "relative",
     display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-    minWidth: 0,
-    "> div": { padding: "10px 0" },
-    ".ds-c-choice-wrapper": { marginTop: 0 },
+    flexDir: "column",
+    minWidth: "190px",
+    ".ds-c-label": {
+      marginBottom: "8px",
+    },
+    ".chakra-checkbox__control": {
+      width: "24px",
+      height: "24px",
+      border: "2px solid black",
+    },
+    ".ds-c-dropdown__menu-container": {
+      top: "100%",
+      zIndex: "popover",
+    },
+    li: {
+      paddingLeft: "10px",
+      label: {
+        margin: "0",
+        paddingY: " 10px",
+      },
+    },
+    ".displayContainer": {
+      height: "42px",
+      input: {
+        background: "white",
+        width: "100%",
+        height: "100%",
+        textAlign: "left",
+        margin: "0",
+        border: "2px solid black",
+        borderRadius: "3px",
+        padding: "8px",
+        "&:disabled": {
+          backgroundColor: "gray_lighter",
+          borderColor: "gray_light",
+        },
+      },
+      img: {
+        width: "18px",
+        "&.closed": {
+          position: "absolute",
+          right: "8px",
+          top: "12px",
+          transform: "rotate(180deg)",
+          pointerEvents: "none",
+        },
+      },
+      ".arrowButton": {
+        position: "absolute",
+        right: "8px",
+        top: "12px",
+        padding: 0,
+        border: 0,
+        background: "transparent",
+        cursor: "pointer",
+      },
+    },
   },
 };

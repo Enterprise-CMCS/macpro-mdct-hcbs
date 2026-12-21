@@ -92,6 +92,10 @@ export const StateNames = {
   WY: "Wyoming",
 } as const;
 
+export const StateOptions = (
+  Object.entries(StateNames) as [keyof typeof StateNames, string][]
+).map(([value, label]) => ({ value, label }));
+
 // TIMEOUT PARAMS
 export const IDLE_WINDOW = 30 * 60 * 1000; // ms
 export const PROMPT_AT = 29 * 60 * 1000; //ms
