@@ -11,8 +11,20 @@ vi.mock("utils/state/hooks/useElementIsHidden");
 
 vi.mock("@chakra-ui/react", async (importOriginal) => ({
   ...(await importOriginal()),
-  Box: ({ children, sx }: { children: React.ReactNode; sx?: unknown }) => (
-    <div data-testid="radio-field-wrapper" data-sx={JSON.stringify(sx)}>
+  Box: ({
+    children,
+    role,
+    sx,
+  }: {
+    children: React.ReactNode;
+    role?: string;
+    sx?: unknown;
+  }) => (
+    <div
+      role={role}
+      data-testid="radio-field-wrapper"
+      data-sx={JSON.stringify(sx)}
+    >
       {children}
     </div>
   ),
@@ -314,6 +326,7 @@ describe("<RadioField />", () => {
 
     const message = screen.getByText("Not compliant.");
     expect(message).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Not compliant.");
     expect(
       decodeURIComponent(
         message.previousElementSibling?.getAttribute("src") ?? ""

@@ -209,7 +209,7 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
       {showNonCompliantMessage && (
         <Box
           as="span"
-          role="alert"
+          role={isNonCompliantWarning ? "status" : "alert"}
           display="inline-flex"
           alignItems="center"
           gap="0.25rem"
