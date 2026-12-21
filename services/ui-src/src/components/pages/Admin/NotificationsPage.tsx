@@ -24,7 +24,7 @@ import { NotificationAssignment } from "types/notification";
 import { getReportName, isReportType, ReportType } from "types/report";
 import { isStateAbbr, StateAbbr } from "types/other";
 import { reportOptions } from "components/forms/AdminDashSelector";
-import { StateNames, StateOptions } from "../../../constants";
+import { StateNames, stateOptions } from "../../../constants";
 import {
   deleteNotificationAssignment,
   getNotificationAssignments,
@@ -181,7 +181,7 @@ export const NotificationsPage = ({
                   label="States"
                   countLabel="States"
                   placeholder="Search states"
-                  options={StateOptions}
+                  options={stateOptions}
                   values={selectedStates}
                   onChange={(selected) =>
                     setSelectedStates(selected.filter(isStateAbbr))

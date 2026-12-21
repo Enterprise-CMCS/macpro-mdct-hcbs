@@ -18,14 +18,12 @@ import { InlineError, TextField } from "@cmsgov/design-system";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { Modal } from "components";
 import { reportOptions } from "components/forms/AdminDashSelector";
-import { ErrorMessages, StateOptions } from "../../../constants";
+import { ErrorMessages, stateOptions } from "../../../constants";
 import { getReportName, ReportType } from "types/report";
 import { MultiSelect as CheckboxMultiSelect } from "components/forms/MultiSelect";
 import { NotificationAssignment } from "types/notification";
 import { isStateAbbr } from "types/other";
 import { isEmail } from "utils/validation/inputValidation";
-
-const stateOptions = [{ value: "all", label: "All" }, ...StateOptions];
 
 type Props = {
   modalDisclosure: { isOpen: boolean; onClose: () => void };
@@ -216,19 +214,19 @@ export const AddEditEmailModal = ({
             label="States"
             countLabel="States"
             placeholder="Search states"
-            options={stateOptions}
+            options={[{ value: "all", label: "All" }, ...stateOptions]}
             values={
-              states.length === StateOptions.length
+              states.length === stateOptions.length
                 ? [...states, "all"]
                 : states
             }
             errorMessage={errors.states}
             disabled={submitting}
             onChange={(selected) => {
-              const allSelected = states.length === StateOptions.length;
+              const allSelected = states.length === stateOptions.length;
               const selectedStates = selected.filter(isStateAbbr);
               if (!allSelected && selected.includes("all")) {
-                setStates(StateOptions.map(({ value }) => value));
+                setStates(stateOptions.map(({ value }) => value));
               } else if (allSelected && !selected.includes("all")) {
                 setStates([]);
               } else {

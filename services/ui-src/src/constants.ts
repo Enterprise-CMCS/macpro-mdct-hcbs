@@ -1,3 +1,5 @@
+import type { StateAbbr } from "types/other";
+
 export const ErrorMessages = {
   endDateBeforeStartDate: "End date can't be before start date",
   measurementEndDateBeforeStartDate:
@@ -92,8 +94,8 @@ export const StateNames = {
   WY: "Wyoming",
 } as const;
 
-export const StateOptions = (
-  Object.entries(StateNames) as [keyof typeof StateNames, string][]
+export const stateOptions = (
+  Object.entries(StateNames) as [StateAbbr, string][]
 ).map(([value, label]) => ({ value, label }));
 
 // TIMEOUT PARAMS

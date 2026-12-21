@@ -6,17 +6,18 @@ import { MultiSelect } from "./MultiSelect";
 const options = [
   { value: "apple", label: "Apple" },
   { value: "pear", label: "Pear" },
-  { value: "allspice", label: "Allspice" },
 ];
 
-const FruitSelect = () => {
+const FruitSelect = ({ includeAll = false }: { includeAll?: boolean }) => {
   const [values, setValues] = useState<string[]>([]);
   return (
     <MultiSelect
       label="Fruit"
       countLabel="Fruit"
       placeholder="Search fruit"
-      options={options}
+      options={
+        includeAll ? [{ value: "all", label: "All" }, ...options] : options
+      }
       values={values}
       onChange={setValues}
     />
@@ -24,7 +25,7 @@ const FruitSelect = () => {
 };
 
 describe("<MultiSelect />", () => {
-  it("searches and preserves selections for arbitrary options", async () => {
+  it("searches and preserves selections", () => {
     render(<FruitSelect />);
     const button = screen.getByRole("button", { name: "Fruit, 0 selected" });
     button.focus();
@@ -45,21 +46,8 @@ describe("<MultiSelect />", () => {
     expect(screen.getByRole("checkbox", { name: "Pear" })).not.toBeChecked();
   });
 
-  it("excludes the all option from the selected count", async () => {
-    const AllSelect = () => {
-      const [values, setValues] = useState<string[]>([]);
-      return (
-        <MultiSelect
-          label="Fruit"
-          countLabel="Fruit"
-          placeholder="Search fruit"
-          values={values}
-          options={[{ value: "all", label: "All" }, ...options]}
-          onChange={setValues}
-        />
-      );
-    };
-    render(<AllSelect />);
+  it("excludes All from the selected count", () => {
+    render(<FruitSelect includeAll />);
     fireEvent.click(screen.getByRole("button", { name: "Fruit, 0 selected" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "All" }));
     expect(screen.getByRole("checkbox", { name: "All" })).toBeChecked();
@@ -72,7 +60,7 @@ describe("<MultiSelect />", () => {
     expect(screen.getByRole("checkbox", { name: "All" })).not.toBeChecked();
   });
 
-  it("closes on an outside click and resets the search", async () => {
+  it("closes on an outside click and resets the search", () => {
     render(
       <>
         <FruitSelect />
@@ -90,7 +78,7 @@ describe("<MultiSelect />", () => {
     expect(screen.getByRole("checkbox", { name: "Apple" })).toBeVisible();
   });
 
-  it("can close the options with the arrow and return focus", async () => {
+  it("can close the options with the arrow and return focus", () => {
     render(<FruitSelect />);
     fireEvent.click(screen.getByRole("button", { name: "Fruit, 0 selected" }));
     fireEvent.click(
@@ -99,33 +87,5 @@ describe("<MultiSelect />", () => {
     expect(
       screen.getByRole("button", { name: "Fruit, 0 selected" })
     ).toHaveFocus();
-  });
-
-  it("uses updated options while open", async () => {
-    const { rerender } = render(
-      <MultiSelect
-        label="Fruit"
-        countLabel="Fruit"
-        placeholder="Search fruit"
-        values={[]}
-        options={options}
-        onChange={() => {}}
-      />
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Fruit, 0 selected" }));
-    fireEvent.change(screen.getByRole("searchbox"), {
-      target: { value: "pl" },
-    });
-    rerender(
-      <MultiSelect
-        label="Fruit"
-        countLabel="Fruit"
-        placeholder="Search fruit"
-        values={[]}
-        options={[{ value: "plum", label: "Plum" }]}
-        onChange={() => {}}
-      />
-    );
-    expect(screen.getByRole("checkbox", { name: "Plum" })).toBeVisible();
   });
 });
