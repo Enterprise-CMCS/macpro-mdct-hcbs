@@ -1,59 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { AdminDashSelector, reportOptions } from "./AdminDashSelector";
 import { useNavigate } from "react-router-dom";
 import { useFlags } from "launchdarkly-react-client-sdk";
-import assert from "node:assert";
 import { ReportType } from "types";
-
-type DropdownProps = {
-  label: string;
-  options: {
-    label: string;
-    value: string;
-  }[];
-  onChange: () => void;
-  value: string;
-};
-
-type ChoiceListProps = {
-  label: string;
-  choices: {
-    label: string;
-    value: string;
-  }[];
-  onChange: () => void;
-};
-
-vi.mock("@cmsgov/design-system", () => ({
-  Dropdown: ({ label, options, onChange, value }: DropdownProps) => (
-    <select aria-label={label} onChange={onChange} value={value}>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-  ),
-  ChoiceList: ({ label, choices, onChange }: ChoiceListProps) => (
-    <fieldset>
-      <legend>{label}</legend>
-      {choices.map((choice) => (
-        <div key={choice.value}>
-          <input
-            type="radio"
-            id={choice.value}
-            name="report"
-            value={choice.value}
-            onChange={onChange}
-          />
-          <label htmlFor={choice.value}>{choice.label}</label>
-        </div>
-      ))}
-    </fieldset>
-  ),
-}));
+import { testA11y } from "utils/testing/commonTests";
+import { AdminDashSelector, reportOptions } from "./AdminDashSelector";
 
 vi.mock("react-router-dom", () => ({
   useNavigate: vi.fn(),
@@ -65,7 +17,6 @@ vi.mock("launchdarkly-react-client-sdk", () => ({
 
 describe("AdminDashSelector Component", () => {
   const mockNavigate = vi.fn();
-
   const allFlagsEnabled = {
     isQmsReportActive: true,
     isHaReportActive: true,
@@ -77,135 +28,178 @@ describe("AdminDashSelector Component", () => {
     isWwlReportActive: true,
   };
 
-  it("reportOptions includes every ReportType (must be sorted now that list is alphabetical)", () => {
-    expect(reportOptions.map((o) => o.value).toSorted()).toEqual(
-      Object.values(ReportType).toSorted()
-    );
-  });
+  const selectOption = async (label: RegExp, option: string) => {
+    await userEvent.click(screen.getByRole("button", { name: label }));
+    await userEvent.click(await screen.findByRole("option", { name: option }));
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(useNavigate).mockReturnValue(mockNavigate);
-    vi.mocked(useFlags).mockReturnValue(allFlagsEnabled as any);
+    vi.mocked(useFlags).mockReturnValue(allFlagsEnabled);
   });
 
-  it("should render correctly with header and button label", () => {
+  it("includes every ReportType in the report options", () => {
+    expect(reportOptions.map((option) => option.value).toSorted()).toEqual(
+      Object.values(ReportType).toSorted()
+    );
+  });
+
+  it("renders matching state and report dropdowns with no default selection", () => {
     render(<AdminDashSelector />);
 
     expect(
-      screen.getByText("View State/Territory Reports")
+      screen.getByRole("heading", { name: "View State/Territory Reports" })
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Select state or territory:/ })
+    ).toHaveTextContent("- Select an option -");
+    expect(
+      screen.getByRole("button", { name: /Select a report:/ })
+    ).toHaveTextContent("- Select an option -");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
     expect(
       screen.getByRole("button", { name: "Go to Report Dashboard" })
-    ).toBeInTheDocument();
+    ).toBeDisabled();
   });
 
-  it("should allow user to select a state and report", async () => {
+  it("selects one report, announces it, and navigates once on submission", async () => {
     render(<AdminDashSelector />);
-
-    // Select a state
-    const dropdown = screen.getByLabelText("Select state or territory:");
-    assert.ok(dropdown instanceof HTMLSelectElement);
-    await userEvent.selectOptions(dropdown, "CA");
-
-    // Select a report
-    const radioButton = screen.getByLabelText(
-      "Quality Measure Set Report (QMS)"
-    );
-    await userEvent.click(radioButton);
-    expect(dropdown.value).toBe("CA");
-    expect(radioButton).toBeChecked();
-  });
-
-  it("should navigate to the correct report URL on form submission", async () => {
-    render(<AdminDashSelector />);
-
-    // Select a state and report
-    const dropdown = screen.getByLabelText("Select state or territory:");
-    await userEvent.selectOptions(dropdown, "CA");
-    const radioButton = screen.getByLabelText(
-      "Quality Measure Set Report (QMS)"
-    );
-    await userEvent.click(radioButton);
-
-    // Submit the form
-    const submitButton = screen.getByRole("button", {
+    const submit = screen.getByRole("button", {
       name: "Go to Report Dashboard",
     });
-    await userEvent.click(submitButton);
 
-    // Check if navigate is called with the correct parameters
-    expect(mockNavigate).toHaveBeenCalledWith("report/QMS/CA");
+    await selectOption(/Select state or territory:/, "California");
+    expect(submit).toBeDisabled();
+    await selectOption(/Select a report:/, "Quality Measure Set Report (QMS)");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Selected report: Quality Measure Set Report (QMS)"
+    );
+    expect(submit).toBeEnabled();
+
+    await selectOption(/Select a report:/, "Waiver Waiting List Report (WWL)");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Selected report: Waiver Waiting List Report (WWL)"
+    );
+    await userEvent.click(submit);
+    expect(mockNavigate).toHaveBeenCalledOnce();
+    expect(mockNavigate).toHaveBeenCalledWith("report/WWL/CA");
   });
 
-  it("should disable the submit button when no state or report is selected", async () => {
+  it("supports choosing a report with the keyboard", async () => {
     render(<AdminDashSelector />);
+    const report = screen.getByRole("button", { name: /Select a report:/ });
+    report.focus();
+    await userEvent.keyboard("{Enter}{End}{Enter}");
 
-    const submitButton = screen.getByRole("button", {
+    expect(report).toHaveTextContent("Waiver Waiting List Report (WWL)");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Selected report: Waiver Waiting List Report (WWL)"
+    );
+  });
+
+  it("does not submit until both selections are valid", async () => {
+    render(<AdminDashSelector />);
+    const submit = screen.getByRole("button", {
       name: "Go to Report Dashboard",
     });
-    expect(submitButton).toBeDisabled();
+    const form = submit.closest("form");
+    expect(form).not.toBeNull();
+    if (!form) throw new Error("Missing selector form");
 
-    // Now select a state
-    const dropdown = screen.getByLabelText("Select state or territory:");
-    await userEvent.selectOptions(dropdown, "CA");
-    // Still disabled without selecting a report
-    expect(submitButton).toBeDisabled();
+    await selectOption(/Select a report:/, "Quality Measure Set Report (QMS)");
+    expect(submit).toBeDisabled();
+    fireEvent.submit(form);
+    expect(mockNavigate).not.toHaveBeenCalled();
 
-    // Now select a report
-    const radioButton = screen.getByLabelText(
-      "Quality Measure Set Report (QMS)"
-    );
-    await userEvent.click(radioButton);
-    // Now it should be enabled
-    expect(submitButton).toBeEnabled();
+    await selectOption(/Select state or territory:/, "California");
+    expect(submit).toBeEnabled();
+    await selectOption(/Select a report:/, "- Select an option -");
+    expect(submit).toBeDisabled();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
-  it("hides report options whose feature flag is disabled", () => {
+  it("only offers reports whose feature flags are enabled", async () => {
     vi.mocked(useFlags).mockReturnValue({
       ...allFlagsEnabled,
       isQmsReportActive: false,
       isQipReportActive: false,
-    } as any);
-
+    });
     render(<AdminDashSelector />);
 
+    await userEvent.click(
+      screen.getByRole("button", { name: /Select a report:/ })
+    );
+    const list = await screen.findByRole("listbox");
     expect(
-      screen.queryByLabelText("Quality Measure Set Report (QMS)")
+      within(list).queryByRole("option", {
+        name: "Quality Measure Set Report (QMS)",
+      })
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByLabelText("QMS Quality Improvement Plans (QMS QIP)")
+      within(list).queryByRole("option", {
+        name: "QMS Quality Improvement Plans (QMS QIP)",
+      })
     ).not.toBeInTheDocument();
-  });
-
-  it("shows report options whose feature flag is enabled", () => {
-    render(<AdminDashSelector />);
-
     expect(
-      screen.getByLabelText("QMS Quality Improvement Plans (QMS QIP)")
+      within(list).getByRole("option", {
+        name: "Waiver Waiting List Report (WWL)",
+      })
     ).toBeInTheDocument();
   });
 
-  it("hides the report selection section when no reports are enabled", () => {
+  it("prevents navigation if a selected report is disabled", async () => {
+    const { rerender } = render(<AdminDashSelector />);
+    await selectOption(/Select state or territory:/, "California");
+    await selectOption(/Select a report:/, "Quality Measure Set Report (QMS)");
+
     vi.mocked(useFlags).mockReturnValue({
+      ...allFlagsEnabled,
       isQmsReportActive: false,
-      isHaReportActive: false,
-      isCiReportActive: false,
-      isPcpReportActive: false,
-      isImaReportActive: false,
-      isHdcwcReportActive: false,
-      isQipReportActive: false,
-      isWwlReportActive: false,
-    } as any);
+    });
+    rerender(<AdminDashSelector />);
 
-    render(<AdminDashSelector />);
+    const submit = screen.getByRole("button", {
+      name: "Go to Report Dashboard",
+    });
+    expect(submit).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /Select a report:/ })
+    ).toHaveTextContent("- Select an option -");
+    const form = submit.closest("form");
+    if (!form) throw new Error("Missing selector form");
+    fireEvent.submit(form);
+    expect(mockNavigate).not.toHaveBeenCalled();
 
-    expect(screen.queryByText("Select a report:")).not.toBeInTheDocument();
+    vi.mocked(useFlags).mockReturnValue(allFlagsEnabled);
+    rerender(<AdminDashSelector />);
+    expect(submit).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: /Select a report:/ })
+    ).toHaveTextContent("- Select an option -");
+  });
+
+  it("announces when no reports are enabled", () => {
+    const { rerender } = render(<AdminDashSelector />);
+    vi.mocked(useFlags).mockReturnValue(
+      Object.fromEntries(
+        Object.keys(allFlagsEnabled).map((flag) => [flag, false])
+      )
+    );
+    rerender(<AdminDashSelector />);
+
+    expect(
+      screen.queryByRole("button", { name: /Select a report:/ })
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Go to Report Dashboard" })
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByText("No reports are currently enabled.")
-    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "No reports are currently enabled."
+    );
   });
+
+  testA11y(<AdminDashSelector />);
 });

@@ -1,11 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Button, Flex, Heading, Text } from "@chakra-ui/react";
 import {
-  Dropdown,
-  ChoiceList,
-  DropdownChangeObject,
-} from "@cmsgov/design-system";
+  Box,
+  Button,
+  Flex,
+  Heading,
+  Text,
+  VisuallyHidden,
+} from "@chakra-ui/react";
+import { Dropdown, DropdownChangeObject } from "@cmsgov/design-system";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { DropdownOptions, ReportType } from "types";
 import { StateNames } from "../../constants";
@@ -74,6 +77,7 @@ const buildStates = (): DropdownOptions[] => {
 };
 
 const dropdownStates = buildStates();
+const emptyOption = { label: "- Select an option -", value: "" };
 
 export const AdminDashSelector = () => {
   const [selectedState, setSelectedState] = useState<string>("");
@@ -81,20 +85,36 @@ export const AdminDashSelector = () => {
   const flags = useFlags();
   const navigate = useNavigate();
 
-  const reportChoices = reportOptions.filter(
-    (option) => !option.flagName || flags?.[option.flagName]
+  const reportChoices = reportOptions
+    .filter((option) => !option.flagName || flags?.[option.flagName])
+    .map(({ label, value }) => ({ label, value }));
+  const dropdownReports = [emptyOption, ...reportChoices];
+  const activeReport = reportChoices.find(
+    (option) => option.value === selectedReport
   );
+  const reportSelectionMessage = activeReport
+    ? `Selected report: ${activeReport.label}`
+    : "";
+
+  useEffect(() => {
+    if (selectedReport && !activeReport) {
+      setSelectedReport("");
+    }
+  }, [selectedReport, activeReport]);
 
   const handleStateChange = (event: DropdownChangeObject) => {
     setSelectedState(event.target.value);
   };
 
-  const handleReportChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleReportChange = (event: DropdownChangeObject) => {
     setSelectedReport(event.target.value);
   };
 
-  const handleSubmit = () => {
-    navigate(`report/${selectedReport}/${selectedState}`);
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (selectedState && activeReport) {
+      navigate(`report/${activeReport.value}/${selectedState}`);
+    }
   };
 
   return (
@@ -104,39 +124,38 @@ export const AdminDashSelector = () => {
       </Heading>
 
       <form onSubmit={handleSubmit}>
-        <>
-          {Dropdown({
-            name: "state",
-            id: "state",
-            label: "Select state or territory:",
-            options: dropdownStates,
-            onChange: (change) => handleStateChange(change),
-            value: selectedState,
-          })}
-        </>
+        <Dropdown
+          name="state"
+          id="state"
+          label="Select state or territory:"
+          options={dropdownStates}
+          onChange={handleStateChange}
+          value={selectedState}
+        />
         <Flex sx={sx.navigationButton} flexDirection="column" gap="2rem">
+          {reportChoices.length > 0 && (
+            <Dropdown
+              name="report"
+              id="report"
+              label="Select a report:"
+              options={dropdownReports}
+              onChange={handleReportChange}
+              value={activeReport?.value ?? ""}
+            />
+          )}
           {reportChoices.length > 0 ? (
-            <>
-              <ChoiceList
-                name="radio"
-                type="radio"
-                label="Select a report:"
-                choices={reportChoices}
-                onChange={handleReportChange}
-              />
-              <Button
-                type="submit"
-                form="adminDashSelector"
-                onClick={() => handleSubmit()}
-                disabled={!selectedState || !selectedReport}
-              >
-                Go to Report Dashboard
-              </Button>
-            </>
+            <Button type="submit" disabled={!selectedState || !activeReport}>
+              Go to Report Dashboard
+            </Button>
           ) : (
-            <Text>No reports are currently enabled.</Text>
+            <Text aria-hidden="true">No reports are currently enabled.</Text>
           )}
         </Flex>
+        <VisuallyHidden role="status" aria-live="polite">
+          {reportChoices.length === 0
+            ? "No reports are currently enabled."
+            : reportSelectionMessage}
+        </VisuallyHidden>
       </form>
     </Box>
   );
