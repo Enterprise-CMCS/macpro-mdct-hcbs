@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { testA11y } from "utils/testing/commonTests";
 import { MultiSelect } from "./MultiSelect";
 
 const options = [
@@ -25,6 +26,8 @@ const FruitSelect = ({ includeAll = false }: { includeAll?: boolean }) => {
 };
 
 describe("<MultiSelect />", () => {
+  testA11y(<FruitSelect />);
+
   it("searches and preserves selections", () => {
     render(<FruitSelect />);
     const button = screen.getByRole("button", { name: "Fruit, 0 selected" });
