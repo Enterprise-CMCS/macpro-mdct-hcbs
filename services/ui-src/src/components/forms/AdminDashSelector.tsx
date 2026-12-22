@@ -118,7 +118,7 @@ export const AdminDashSelector = () => {
   };
 
   return (
-    <Box>
+    <Box sx={sx.container}>
       <Heading as="h1" sx={sx.headerText}>
         View State/Territory Reports
       </Heading>
@@ -162,6 +162,9 @@ export const AdminDashSelector = () => {
 };
 
 const sx = {
+  container: {
+    paddingBottom: "200px",
+  },
   headerText: {
     fontSize: "heading_3xl",
     fontWeight: "heading_3xl",
