@@ -26,8 +26,6 @@ const FruitSelect = ({ includeAll = false }: { includeAll?: boolean }) => {
 };
 
 describe("<MultiSelect />", () => {
-  testA11y(<FruitSelect />);
-
   it("searches and preserves selections", () => {
     render(<FruitSelect />);
     const button = screen.getByRole("button", { name: "Fruit, 0 selected" });
@@ -91,4 +89,6 @@ describe("<MultiSelect />", () => {
       screen.getByRole("button", { name: "Fruit, 0 selected" })
     ).toHaveFocus();
   });
+
+  testA11y(<FruitSelect />);
 });
