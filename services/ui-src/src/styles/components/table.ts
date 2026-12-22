@@ -187,7 +187,6 @@ const imaVariant = {
       border: "none",
       "&:first-of-type": {
         width: "58%",
-        paddingLeft: "16px",
       },
       "&:nth-of-type(2)": {
         width: "13%",
