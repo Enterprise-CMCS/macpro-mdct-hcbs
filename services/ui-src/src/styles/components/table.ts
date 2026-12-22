@@ -176,12 +176,13 @@ const imaVariant = {
     marginTop: "1rem",
     boxShadow: "0 4px 4px -1px rgba(0, 0, 0, 0.25)",
     "thead th, tfoot th": {
-      padding: "0.45rem 0.5rem",
+      padding: "16px",
       backgroundColor: "palette.primary_darkest",
       color: "palette.white",
       fontSize: "body_sm",
       fontWeight: "heading_sm_bold",
       textAlign: "left",
+      verticalAlign: "bottom",
       textTransform: "none",
       border: "none",
       "&:first-of-type": {
@@ -218,9 +219,6 @@ const imaVariant = {
       verticalAlign: "top",
       border: "none",
       overflowWrap: "break-word",
-      "&.ima-answer-cell": {
-        paddingRight: "16px",
-      },
       "&:first-of-type": {
         textAlign: "left",
         verticalAlign: "middle",
@@ -270,7 +268,7 @@ const imaVariant = {
         },
       },
       "&.ima-delete-cell": {
-        padding: "12px 6px",
+        padding: "16px",
         verticalAlign: "middle",
         textAlign: "center",
         whiteSpace: "nowrap",
@@ -286,9 +284,8 @@ const imaVariant = {
       maxWidth: "992px",
       tableLayout: "fixed",
       th: {
-        padding: "0.75rem",
+        padding: "16px",
         lineHeight: "1.35",
-        verticalAlign: "top",
         textAlign: "left",
         whiteSpace: "normal",
         wordBreak: "normal",
@@ -309,8 +306,7 @@ const imaVariant = {
           width: "4.5rem",
           minWidth: "4.5rem",
           textAlign: "center",
-          paddingLeft: "0.375rem",
-          paddingRight: "0.375rem",
+          padding: "16px",
         },
       },
       td: {
