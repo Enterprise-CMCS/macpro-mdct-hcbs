@@ -9,7 +9,6 @@ import { ChoiceProps } from "@cmsgov/design-system/dist/react-components/types/C
 import { useElementIsHidden } from "utils/state/hooks/useElementIsHidden";
 import { ReportAutosaveContext } from "components/report/ReportAutosaveProvider";
 import { Modal } from "components";
-import errorIcon from "assets/icons/status/icon_status_alert.svg";
 import warningIcon from "assets/icons/alert/icon_warning_brown.svg";
 
 const clearNestedAnswers = <T extends PageElement>(element: T): T => {
@@ -197,10 +196,7 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
   const labelText = radio.label ? parseHtml(radio.label) : "";
   const showNonCompliantMessage =
     radio.answer !== undefined && radio.answer === radio.nonCompliantOn;
-  const isNonCompliantWarning = radio.nonCompliantVariant === "warning";
-  const nonCompliantColor = isNonCompliantWarning
-    ? "palette.warn_darkest"
-    : "palette.error";
+  const nonCompliantColor = "palette.warn_darkest";
 
   const parsedHint = (
     // This is as="span" because it is inside a CMSDS Hint, which is a <p>.
@@ -209,18 +205,14 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
       {showNonCompliantMessage && (
         <Box
           as="span"
-          role={isNonCompliantWarning ? "status" : "alert"}
+          role="status"
           display="inline-flex"
           alignItems="center"
           gap="0.25rem"
           color={nonCompliantColor}
           marginTop="0.25rem"
         >
-          <Image
-            src={isNonCompliantWarning ? warningIcon : errorIcon}
-            alt=""
-            boxSize="1rem"
-          />
+          <Image src={warningIcon} alt="" boxSize="1rem" />
           <Text as="span" color={nonCompliantColor} fontSize="body_sm">
             Not compliant.
           </Text>

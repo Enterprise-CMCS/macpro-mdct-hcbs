@@ -300,10 +300,7 @@ describe("IMA non-compliant radio warnings", () => {
       securityComplianceQuestion,
       separateInvestigationsQuestion,
     ]) {
-      expect(question).toMatchObject({
-        nonCompliantOn: "no",
-        nonCompliantVariant: "warning",
-      });
+      expect(question).toMatchObject({ nonCompliantOn: "no" });
     }
   });
 });

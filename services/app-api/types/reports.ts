@@ -477,7 +477,6 @@ export type RadioTemplate = {
   hideCondition?: HideCondition;
   clickAction?: string;
   nonCompliantOn?: string;
-  nonCompliantVariant?: "warning";
 };
 
 export type CheckboxTemplate = {

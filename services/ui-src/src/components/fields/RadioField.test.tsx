@@ -307,23 +307,6 @@ describe("<RadioField />", () => {
       <RadioField element={nonCompliantElement} updateElement={updateSpy} />
     );
 
-    expect(screen.getByText("Not compliant.")).toBeVisible();
-  });
-
-  it("should show non-compliance as a warning when configured", () => {
-    const warningElement: RadioTemplate = {
-      ...mockRadioElement,
-      answer: "no",
-      nonCompliantOn: "no",
-      nonCompliantVariant: "warning",
-      choices: [
-        { label: "Yes", value: "yes" },
-        { label: "No", value: "no" },
-      ],
-    };
-
-    render(<RadioField element={warningElement} updateElement={updateSpy} />);
-
     const message = screen.getByText("Not compliant.");
     expect(message).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Not compliant.");
