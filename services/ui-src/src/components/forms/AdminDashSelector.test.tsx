@@ -119,6 +119,8 @@ describe("AdminDashSelector Component", () => {
     await selectOption(/Select a report:/, "- Select an option -");
     expect(submit).toBeDisabled();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    fireEvent.submit(form);
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it("only offers reports whose feature flags are enabled", async () => {
@@ -196,6 +198,8 @@ describe("AdminDashSelector Component", () => {
     expect(
       screen.queryByRole("button", { name: "Go to Report Dashboard" })
     ).not.toBeInTheDocument();
+    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(screen.getByRole("status")).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent(
       "No reports are currently enabled."
     );

@@ -112,9 +112,10 @@ export const AdminDashSelector = () => {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (selectedState && activeReport) {
-      navigate(`report/${activeReport.value}/${selectedState}`);
+    if (!selectedState || !activeReport) {
+      return;
     }
+    navigate(`report/${activeReport.value}/${selectedState}`);
   };
 
   return (
@@ -133,29 +134,29 @@ export const AdminDashSelector = () => {
           value={selectedState}
         />
         <Flex sx={sx.navigationButton} flexDirection="column" gap="2rem">
-          {reportChoices.length > 0 && (
-            <Dropdown
-              name="report"
-              id="report"
-              label="Select a report:"
-              options={dropdownReports}
-              onChange={handleReportChange}
-              value={activeReport?.value ?? ""}
-            />
-          )}
           {reportChoices.length > 0 ? (
-            <Button type="submit" disabled={!selectedState || !activeReport}>
-              Go to Report Dashboard
-            </Button>
+            <>
+              <Dropdown
+                name="report"
+                id="report"
+                label="Select a report:"
+                options={dropdownReports}
+                onChange={handleReportChange}
+                value={activeReport?.value ?? ""}
+              />
+              <Button type="submit" disabled={!selectedState || !activeReport}>
+                Go to Report Dashboard
+              </Button>
+              <VisuallyHidden role="status" aria-live="polite">
+                {reportSelectionMessage}
+              </VisuallyHidden>
+            </>
           ) : (
-            <Text aria-hidden="true">No reports are currently enabled.</Text>
+            <Box role="status" aria-live="polite">
+              <Text>No reports are currently enabled.</Text>
+            </Box>
           )}
         </Flex>
-        <VisuallyHidden role="status" aria-live="polite">
-          {reportChoices.length === 0
-            ? "No reports are currently enabled."
-            : reportSelectionMessage}
-        </VisuallyHidden>
       </form>
     </Box>
   );
