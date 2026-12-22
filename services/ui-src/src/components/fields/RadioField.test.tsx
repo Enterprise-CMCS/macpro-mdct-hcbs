@@ -291,7 +291,7 @@ describe("<RadioField />", () => {
     expect(mockClearMeasure).toHaveBeenCalled();
   });
 
-  it("should show Not compliant when selected choice is non-compliant", async () => {
+  it("should show Not compliant as a warning when selected choice is non-compliant", () => {
     const nonCompliantElement: RadioTemplate = {
       ...mockRadioElement,
       id: "mock-non-compliant-radio-id",
@@ -310,6 +310,7 @@ describe("<RadioField />", () => {
     const message = screen.getByText("Not compliant.");
     expect(message).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Not compliant.");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(
       decodeURIComponent(
         message.previousElementSibling?.getAttribute("src") ?? ""

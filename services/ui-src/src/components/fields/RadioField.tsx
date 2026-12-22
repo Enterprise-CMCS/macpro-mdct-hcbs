@@ -196,7 +196,6 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
   const labelText = radio.label ? parseHtml(radio.label) : "";
   const showNonCompliantMessage =
     radio.answer !== undefined && radio.answer === radio.nonCompliantOn;
-  const nonCompliantColor = "palette.warn_darkest";
 
   const parsedHint = (
     // This is as="span" because it is inside a CMSDS Hint, which is a <p>.
@@ -209,11 +208,11 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
           display="inline-flex"
           alignItems="center"
           gap="0.25rem"
-          color={nonCompliantColor}
+          color="palette.warn_darkest"
           marginTop="0.25rem"
         >
           <Image src={warningIcon} alt="" boxSize="1rem" />
-          <Text as="span" color={nonCompliantColor} fontSize="body_sm">
+          <Text as="span" color="palette.warn_darkest" fontSize="body_sm">
             Not compliant.
           </Text>
         </Box>
