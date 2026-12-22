@@ -40,12 +40,12 @@ export const MultiSelect = ({
   };
 
   const onClick = () => {
-    if (isOpen) {
-      returnFocus.current = true;
-      close();
-    } else {
+    if (!isOpen) {
       setIsOpen(true);
+      return;
     }
+    returnFocus.current = true;
+    close();
   };
 
   useEffect(() => {
