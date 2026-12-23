@@ -6732,7 +6732,7 @@ __metadata:
     "@vitest/coverage-v8": "npm:^4.1.12"
     aws-jwt-verify: "npm:^5.2.1"
     aws-sdk-client-mock: "npm:~4.1.0"
-    dompurify: "npm:^3.5.0"
+    dompurify: "npm:^3.5.2"
     dotenv: "npm:^16.4.5"
     jsdom: "npm:^26.0.0"
     kafkajs: "npm:^2.2.4"
@@ -7449,18 +7449,6 @@ __metadata:
   dependencies:
     domelementtype: "npm:^3.0.0"
   checksum: 10c0/8655204dd9612b55813d5880e3e87e134d6dfb2de4bd80f342b3c97f41b167576a8c66c0449c2423999953aedfcda290f7be253a6f9bf71e815afa85f939d44e
-  languageName: node
-  linkType: hard
-
-"dompurify@npm:^3.5.0":
-  version: 3.5.0
-  resolution: "dompurify@npm:3.5.0"
-  dependencies:
-    "@types/trusted-types": "npm:^2.0.7"
-  dependenciesMeta:
-    "@types/trusted-types":
-      optional: true
-  checksum: 10c0/e01e1ee94c70f30da9ba923f34d07aa1e4135e57d0f6c5da5b7e0de6a5ff9bed15bb3af0996cf112786768b7e9aea3408fb5b5c776c42739ad4871c5216b8df5
   languageName: node
   linkType: hard
 
