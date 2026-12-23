@@ -11,8 +11,20 @@ vi.mock("utils/state/hooks/useElementIsHidden");
 
 vi.mock("@chakra-ui/react", async (importOriginal) => ({
   ...(await importOriginal()),
-  Box: ({ children, sx }: { children: React.ReactNode; sx?: unknown }) => (
-    <div data-testid="radio-field-wrapper" data-sx={JSON.stringify(sx)}>
+  Box: ({
+    children,
+    role,
+    sx,
+  }: {
+    children: React.ReactNode;
+    role?: string;
+    sx?: unknown;
+  }) => (
+    <div
+      role={role}
+      data-testid="radio-field-wrapper"
+      data-sx={JSON.stringify(sx)}
+    >
       {children}
     </div>
   ),
@@ -279,7 +291,7 @@ describe("<RadioField />", () => {
     expect(mockClearMeasure).toHaveBeenCalled();
   });
 
-  it("should show Not compliant when selected choice is non-compliant", async () => {
+  it("should show Not compliant as a warning when selected choice is non-compliant", () => {
     const nonCompliantElement: RadioTemplate = {
       ...mockRadioElement,
       id: "mock-non-compliant-radio-id",
@@ -295,7 +307,15 @@ describe("<RadioField />", () => {
       <RadioField element={nonCompliantElement} updateElement={updateSpy} />
     );
 
-    expect(screen.getByText("Not compliant.")).toBeVisible();
+    const message = screen.getByText("Not compliant.");
+    expect(message).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("Not compliant.");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(
+      decodeURIComponent(
+        message.previousElementSibling?.getAttribute("src") ?? ""
+      )
+    ).toContain("#7c6210");
   });
 
   testA11y(RadioFieldComponent);

@@ -9,7 +9,7 @@ import { ChoiceProps } from "@cmsgov/design-system/dist/react-components/types/C
 import { useElementIsHidden } from "utils/state/hooks/useElementIsHidden";
 import { ReportAutosaveContext } from "components/report/ReportAutosaveProvider";
 import { Modal } from "components";
-import errorIcon from "assets/icons/status/icon_status_alert.svg";
+import warningIcon from "assets/icons/alert/icon_warning_brown.svg";
 
 const clearNestedAnswers = <T extends PageElement>(element: T): T => {
   const cleared = { ...element } as T;
@@ -204,15 +204,15 @@ export const RadioField = (props: PageElementProps<RadioTemplate>) => {
       {showNonCompliantMessage && (
         <Box
           as="span"
-          role="alert"
+          role="status"
           display="inline-flex"
           alignItems="center"
           gap="0.25rem"
-          color="palette.error"
+          color="palette.warn_darkest"
           marginTop="0.25rem"
         >
-          <Image src={errorIcon} alt="" boxSize="1rem" />
-          <Text as="span" color="palette.error" fontSize="body_sm">
+          <Image src={warningIcon} alt="" boxSize="1rem" />
+          <Text as="span" color="palette.warn_darkest" fontSize="body_sm">
             Not compliant.
           </Text>
         </Box>
