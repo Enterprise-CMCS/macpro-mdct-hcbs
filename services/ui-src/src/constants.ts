@@ -1,3 +1,5 @@
+import type { StateAbbr } from "types/other";
+
 export const ErrorMessages = {
   endDateBeforeStartDate: "End date can't be before start date",
   measurementEndDateBeforeStartDate:
@@ -91,6 +93,10 @@ export const StateNames = {
   WI: "Wisconsin",
   WY: "Wyoming",
 } as const;
+
+export const stateOptions = (
+  Object.entries(StateNames) as [StateAbbr, string][]
+).map(([value, label]) => ({ value, label }));
 
 // TIMEOUT PARAMS
 export const IDLE_WINDOW = 30 * 60 * 1000; // ms
