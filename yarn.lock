@@ -7464,6 +7464,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"dompurify@npm:^3.5.2":
+  version: 3.5.2
+  resolution: "dompurify@npm:3.5.2"
+  dependencies:
+    "@types/trusted-types": "npm:^2.0.7"
+  dependenciesMeta:
+    "@types/trusted-types":
+      optional: true
+  checksum: 10c0/58f591f15cda318f66917d35844ec119b99e00d03b0f3d1de28caf9f36baa36462fdc70199e1bdad321b7a6cce91db6197f7ea50d58292f9cf76de0ecc0c816c
+  languageName: node
+  linkType: hard
+
 "domutils@npm:^3.0.1":
   version: 3.2.2
   resolution: "domutils@npm:3.2.2"
@@ -10588,7 +10600,7 @@ __metadata:
     core-js: "npm:^3.41.0"
     date-fns: "npm:^4.1.0"
     date-fns-tz: "npm:^3.2.0"
-    dompurify: "npm:^3.5.0"
+    dompurify: "npm:^3.5.2"
     framer-motion: "npm:^11"
     html-react-parser: "npm:^3.0.16"
     launchdarkly-react-client-sdk: "npm:^3.9.3"
