@@ -18,12 +18,13 @@ import { Dropdown as CmsdsDropdown } from "@cmsgov/design-system";
 import { AccordionItem, PageTemplate } from "components";
 import { useFlags } from "launchdarkly-react-client-sdk";
 import { AddEditEmailModal } from "./AddEditEmailModal";
+import { MultiSelect } from "components/forms/MultiSelect";
 import { NotificationAssignmentsTable } from "./NotificationAssignmentsTable";
 import { NotificationAssignment } from "types/notification";
 import { getReportName, isReportType, ReportType } from "types/report";
 import { isStateAbbr, StateAbbr } from "types/other";
 import { reportOptions } from "components/forms/AdminDashSelector";
-import { StateNames } from "../../../constants";
+import { StateNames, stateOptions } from "../../../constants";
 import {
   deleteNotificationAssignment,
   getNotificationAssignments,
@@ -176,26 +177,15 @@ export const NotificationsPage = ({
             </Flex>
             <Flex sx={sx.filters}>
               <Box sx={sx.filterField}>
-                <CmsdsDropdown
-                  name="notification-state-filter"
+                <MultiSelect
                   label="States"
-                  value=""
-                  options={[
-                    { label: "- Select an option -", value: "" },
-                    ...Object.entries(StateNames).map(([value, label]) => ({
-                      value,
-                      label,
-                    })),
-                  ]}
-                  onChange={({ target: { value } }) => {
-                    if (isStateAbbr(value)) {
-                      setSelectedStates((previous) =>
-                        previous.includes(value)
-                          ? previous
-                          : [...previous, value]
-                      );
-                    }
-                  }}
+                  countLabel="States"
+                  placeholder="Search states"
+                  options={stateOptions}
+                  values={selectedStates}
+                  onChange={(selected) =>
+                    setSelectedStates(selected.filter(isStateAbbr))
+                  }
                 />
               </Box>
               <Box sx={sx.filterField}>
